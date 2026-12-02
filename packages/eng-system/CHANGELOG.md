@@ -2,7 +2,7 @@
 title: 变更记录
 type: changelog
 status: active
-updated: 2026-11-25
+updated: 2026-12-03
 ---
 
 # CHANGELOG
@@ -12,6 +12,14 @@ updated: 2026-11-25
 ---
 
 ## [Unreleased]
+
+## [0.3.5] - 2026-12-03
+
+### 新增
+
+- **Qoder 适配（`adapters/qoder/.qoder-plugin/plugin.json` → `plugins/eng-system/qoder/`）**：Qoder 原生插件清单（`displayName` / `descriptionZh` / `keywords`），技能与模板按约定目录随包分发，`../../templates/` 相对引用在包内可解析
+- **Qoder 提审 ZIP**：`scripts/build.sh` 构建时自动产出 `plugins/eng-system/eng-system-<version>-qoder.zip`——ZIP 顶层直接为 `.qoder-plugin/` 与 `skills/`、`templates/` 等组件目录（≤20MB、无多余嵌套），同时用于本地导入与发布中心提审
+- `README.md` / `README_EN.md`：安装表新增 Qoder 行（发布中心审核制 + 本地 ZIP 两条路径）与对应更新机制说明
 
 ## [0.3.4] - 2026-11-25
 

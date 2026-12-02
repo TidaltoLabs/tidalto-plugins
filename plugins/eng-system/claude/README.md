@@ -9,7 +9,7 @@
 
 **Engineering Documentation Skill Suite · Process Hardened into Falsifiable Gates**
 
-[![Version](https://img.shields.io/badge/version-v0.3.4-0EA5E9)](https://github.com/TidaltoLabs/tidalto-plugins/blob/main/packages/eng-system/VERSION)
+[![Version](https://img.shields.io/badge/version-v0.3.5-0EA5E9)](https://github.com/TidaltoLabs/tidalto-plugins/blob/main/packages/eng-system/VERSION)
 [![Agent Plugins](https://img.shields.io/badge/Agent_Plugins-1.0.0-334155)](https://agent-plugins.org/schemas/1.0.0/plugin.schema.json)
 [![Antigravity Plugin](https://img.shields.io/badge/Antigravity_Plugin-v1-334155)](https://antigravity.google/schemas/v1/plugin.json)
 [![Bundle](https://img.shields.io/badge/skills-7_%7C_templates_13-10B981)](#the-skills)
@@ -21,7 +21,7 @@
 
 ---
 
-A reusable **engineering documentation system** packaged as Agent Skills: 7 skills that harden "onboarding / skeleton / research / decisions / architecture / milestones / audits" into gated process constraints. One content source, built out to Claude Code, Codex CLI, ZCode, Cursor / Copilot, Antigravity, DSH and other hosts.
+A reusable **engineering documentation system** packaged as Agent Skills: 7 skills that harden "onboarding / skeleton / research / decisions / architecture / milestones / audits" into gated process constraints. One content source, built out to Claude Code, Codex CLI, ZCode, Cursor / Copilot, Antigravity, DSH, Qoder and other hosts.
 
 > It is not a project-management template — it is **process constraints**, solving the problem of "documents that get written but never honored."
 
@@ -93,13 +93,14 @@ This plugin is distributed via the **TidaltoLabs/tidalto-plugins** marketplace r
 | **Claude Code** | `.claude-plugin/marketplace.json` | `claude plugin marketplace add TidaltoLabs/tidalto-plugins` → `claude plugin install eng-system@tidalto-plugins` (`/plugin ...` works in-session too) |
 | **Codex CLI** | `.agents/plugins/marketplace.json` | `codex plugin marketplace add TidaltoLabs/tidalto-plugins` → `codex plugin add eng-system@tidalto-plugins` |
 | **ZCode** | `.claude-plugin/marketplace.json` (preferred) & root `marketplace.json` | Plugin Marketplace → Add → Add plugin marketplace → enter `TidaltoLabs/tidalto-plugins` (**UI only, no CLI**) |
+| **Qoder** | none (review-based publishing center; GitHub marketplace manifests are not read) | import the built `plugins/eng-system/eng-system-<version>-qoder.zip` locally (`.qoder-plugin/plugin.json` at the ZIP top level); once listed, search `eng-system` in the Qoder plugin marketplace |
 | **Cursor / Copilot** | same as Codex (Agent Plugins 1.0) | add `TidaltoLabs/tidalto-plugins` in the plugin panel |
 | **Antigravity** | not on a marketplace yet | CLI install from GitHub subdir: `agy plugin install https://github.com/TidaltoLabs/tidalto-plugins/tree/main/plugins/eng-system/antigravity` (syncs automatically to App / IDE; or copy `plugins/eng-system/antigravity/` to `~/.gemini/config/plugins/eng-system/` or a project's `.agents/plugins/eng-system/`) |
 | **DSH** | not on a marketplace yet | bundle install: `dsh plugin --profile web add "git+https://github.com/TidaltoLabs/tidalto-plugins.git#main&path:plugins/eng-system/dsh"` (or a local repo path); zero-install in [adapters/dsh/README.md](adapters/dsh/README.md) |
 
-> Each manifest points at its host directory: Claude → `plugins/eng-system/claude/`, Codex/Cursor/Copilot → `plugins/eng-system/agent-plugins/`, ZCode → `plugins/eng-system/zcode/`. Antigravity installs directly from `plugins/eng-system/antigravity/` (**do not pass the bare repo root URL**, or `agy` bulk-scans `plugins/`).
+> Each manifest points at its host directory: Claude → `plugins/eng-system/claude/`, Codex/Cursor/Copilot → `plugins/eng-system/agent-plugins/`, ZCode → `plugins/eng-system/zcode/`, Qoder → `plugins/eng-system/qoder/` (plus `<version>-qoder.zip`). Antigravity installs directly from `plugins/eng-system/antigravity/` (**do not pass the bare repo root URL**, or `agy` bulk-scans `plugins/`).
 
-> **Update mechanics differ per host**: Claude Code, ZCode, Codex, and DSH all track updates via SemVer (bumped together with root `VERSION`); Antigravity GitHub URL installs are one-shot clones and do not auto-check upstream — re-run `agy plugin install` to update (your enabled/disabled toggle is preserved); until a DSH marketplace listing exists, pin a commit or branch when installing via git.
+> **Update mechanics differ per host**: Claude Code, ZCode, Codex, and DSH all track updates via SemVer (bumped together with root `VERSION`); Qoder local ZIP installs must be re-imported after a new build; Antigravity GitHub URL installs are one-shot clones and do not auto-check upstream — re-run `agy plugin install` to update (your enabled/disabled toggle is preserved); until a DSH marketplace listing exists, pin a commit or branch when installing via git.
 
 ### Zero install (no plugin)
 
@@ -143,6 +144,7 @@ eng-system/
 │   ├── agent-plugins/plugin.json
 │   ├── antigravity/plugin.json
 │   ├── claude/.claude-plugin/plugin.json
+│   ├── qoder/.qoder-plugin/plugin.json
 │   ├── zcode/.zcode-plugin/plugin.json
 │   └── dsh/             # DSH adaptation: bundle shell sources + install guide
 │       ├── bundle/      # package.json + cordis.patch.yml + index.js (the provider)
@@ -152,6 +154,7 @@ eng-system/
 │   ├── antigravity/     # Google Antigravity (App / CLI / IDE)
 │   ├── claude/
 │   ├── zcode/
+│   ├── qoder/           # Qoder plugin root + eng-system-<version>-qoder.zip (build output)
 │   └── dsh/             # installable DSH bundle (eng-system-dsh) + zero-install payload
 ├── .claude-plugin/marketplace.json    # Claude marketplace manifest
 ├── .agents/plugins/marketplace.json   # Codex marketplace manifest
@@ -186,4 +189,4 @@ The anti-patterns and pitfalls in these skills were all actually stepped in — 
 
 ---
 
-Current version **v0.3.4** (single source: [VERSION](VERSION)) · Chinese readme: [README.md](README.md) · License: MIT
+Current version **v0.3.5** (single source: [VERSION](VERSION)) · Chinese readme: [README.md](README.md) · License: MIT

@@ -328,6 +328,31 @@ build() {
       green "  plugins/$pkg/zcode/"
     fi
 
+    # Qoder（本地 ZIP 导入 / 发布中心审核上架）
+    if [[ -f "$adapters/qoder/.qoder-plugin/plugin.json" ]]; then
+      local d="$OUT/$pkg/qoder"
+      stage_plugin "$pkg_dir" "$d"
+      mkdir -p "$d/.qoder-plugin"
+      cp "$adapters/qoder/.qoder-plugin/plugin.json" "$d/.qoder-plugin/plugin.json"
+      inject_version "$d/.qoder-plugin/plugin.json" "$ver"
+      if command -v zip >/dev/null 2>&1; then
+        # ZIP 顶层必须直接是 .qoder-plugin/ 与组件目录，不允许再套一层
+        local zip="$OUT/$pkg/$pkg-$ver-qoder.zip"
+        local entries=(.qoder-plugin README.md LICENSE)
+        for sub in skills templates logos scripts assets examples; do
+          [[ -e "$d/$sub" ]] && entries+=("$sub")
+        done
+        [[ -e "$d/README_CN.md" ]] && entries+=(README_CN.md)
+        ( cd "$d" && zip -qrX "$zip" "${entries[@]}" )
+        if (( $(wc -c < "$zip") > 20*1024*1024 )); then
+          yellow "    警告：$pkg-$ver-qoder.zip 超过 Qoder 20MB 上传上限"
+        fi
+        green "  plugins/$pkg/qoder/ + $pkg-$ver-qoder.zip"
+      else
+        yellow "  缺少 zip 命令，未生成 $pkg-$ver-qoder.zip"
+      fi
+    fi
+
     # DSH
     if [[ -d "$adapters/dsh/bundle" ]]; then
       local d="$OUT/$pkg/dsh"

@@ -11,7 +11,7 @@
     {
       "name": "eng-system",
       "source": "./plugins/eng-system/claude",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "displayName": "Engineering System",
       "icon": "https://raw.githubusercontent.com/TidaltoLabs/tidalto-plugins/main/packages/eng-system/logos/logo.png",
       "description": "七个工程文档体系技能：eng-system / eng-bootstrap / eng-research / eng-decision / eng-architecture / eng-milestone / eng-audit。",

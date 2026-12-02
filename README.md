@@ -23,10 +23,10 @@
 
 ## 插件目录
 
-| 插件 | 版本 | 简介 | 技能数 | Claude Code | Codex / Cursor / Copilot | Antigravity | ZCode | DSH | 文档 |
-|---|---:|---|---:|:---:|:---:|:---:|:---:|:---:|---|
-| **[eng-system](packages/eng-system/README.md)** | `0.3.4` | 工程文档体系技能组：接手导览、骨架引导、调研协议、决策记录、架构规格、里程碑规划与验收、一致性审查 | 7 | ✅ | ✅ | ✅ | ✅ | ✅ | [中文](packages/eng-system/README.md) · [EN](packages/eng-system/README_EN.md) |
-| **[brand-kit-maker](packages/brand-kit-maker/README.md)** | `0.1.2` | 品牌制作套件：从品牌需求与设计讨论出发，定稿 Logo、配色、文案与字体，并导出完整站点品牌套件 | 1 | ✅ | ✅ | — | — | — | [中文](packages/brand-kit-maker/README.md) · [EN](packages/brand-kit-maker/README_EN.md) |
+| 插件 | 版本 | 简介 | 技能数 | Claude Code | Codex / Cursor / Copilot | Antigravity | ZCode | DSH | Qoder | 文档 |
+|---|---:|---|---:|:---:|:---:|:---:|:---:|:---:|:---:|---|
+| **[eng-system](packages/eng-system/README.md)** | `0.3.5` | 工程文档体系技能组：接手导览、骨架引导、调研协议、决策记录、架构规格、里程碑规划与验收、一致性审查 | 7 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | [中文](packages/eng-system/README.md) · [EN](packages/eng-system/README_EN.md) |
+| **[brand-kit-maker](packages/brand-kit-maker/README.md)** | `0.1.2` | 品牌制作套件：从品牌需求与设计讨论出发，定稿 Logo、配色、文案与字体，并导出完整站点品牌套件 | 1 | ✅ | ✅ | — | — | — | — | [中文](packages/brand-kit-maker/README.md) · [EN](packages/brand-kit-maker/README_EN.md) |
 
 > **为什么 `brand-kit-maker` 目前仅开放给 Claude Code 与 Codex？**
 > 该插件的设计讨论阶段依赖宿主会话原生的图像生成与看图评审能力，目前优先承接给默认具备生图能力的 Claude Code 与 Codex；导出脚本基于 Windows PowerShell 7。后续视其他宿主的生图能力与跨平台导出脚本完善后再扩展。
@@ -77,6 +77,13 @@ agy plugin install https://github.com/TidaltoLabs/tidalto-plugins/tree/main/plug
 
 在 ZCode UI 中打开：**插件市场 → 添加 → 添加插件市场**，填写 `TidaltoLabs/tidalto-plugins`，随后在列表中选择安装 `eng-system`（ZCode 无 CLI 入口；当同仓存在 `.claude-plugin/marketplace.json` 时 ZCode 优先读取该清单）。
 
+### Qoder
+
+Qoder 公开市场采用**发布中心审核制**，不支持把 GitHub 仓库添加为插件市场。构建脚本会产出 `plugins/eng-system/eng-system-<version>-qoder.zip`（ZIP 顶层直接包含 `.qoder-plugin/plugin.json`），用于本地安装或发布中心提审：
+
+- **本地安装**：将 ZIP 作为本地插件导入 Qoder（安装到用户级插件目录）；
+- **公开市场**：上架审核通过后，可直接在 Qoder 插件市场搜索 `eng-system` 安装，升级随市场版本（SemVer）更新。
+
 ### DSH（DeepSeek Harness）
 
 ```bash
@@ -95,6 +102,7 @@ dsh plugin --profile web add "git+https://github.com/TidaltoLabs/tidalto-plugins
 | `.claude-plugin/marketplace.json` | Claude Code（ZCode 优先兼容） | `plugins/<plugin>/claude/` | SemVer（随各插件 `VERSION` 升号） |
 | `.agents/plugins/marketplace.json` | Codex CLI / Cursor / Copilot | `plugins/<plugin>/agent-plugins/` | SemVer（随各插件 `VERSION` 升号） |
 | `marketplace.json` | ZCode 根清单 / 官方市场格式 | `plugins/<plugin>/zcode/` | SemVer（随各插件 `VERSION` 升号） |
+| 本地 ZIP / 发布中心 | Qoder | `plugins/<plugin>/qoder/`（另产出 `<plugin>-<version>-qoder.zip`） | SemVer（随各插件 `VERSION` 升号；ZIP 每次构建重新生成） |
 | 子目录直装 | Antigravity / DSH | `plugins/<plugin>/antigravity/`、`dsh/` | Antigravity 重跑 `install` 覆盖升级；DSH 随 git ref / bundle 版本 |
 
 ---
@@ -113,7 +121,7 @@ tidalto-plugins/
 ├── .agents/plugins/marketplace.json   # Codex / Cursor / Copilot 市场清单
 ├── marketplace.json                   # ZCode 根市场清单
 ├── packages/                          # 唯一手写源（每个插件一个独立目录）
-│   ├── eng-system/                    # v0.3.4：7 技能 + 13 模板 + logos + 5 宿主适配
+│   ├── eng-system/                    # v0.3.5：7 技能 + 13 模板 + logos + 6 宿主适配
 │   │   ├── VERSION
 │   │   ├── CHANGELOG.md
 │   │   ├── README.md / README_EN.md
@@ -131,7 +139,7 @@ tidalto-plugins/
 │       ├── examples/
 │       └── adapters/
 ├── plugins/                           # 构建产物（入库，由 scripts/build.sh 生成，勿手改）
-│   ├── eng-system/{agent-plugins,antigravity,claude,zcode,dsh}/
+│   ├── eng-system/{agent-plugins,antigravity,claude,qoder,zcode,dsh}/
 │   └── brand-kit-maker/{agent-plugins,claude}/
 └── scripts/
     └── build.sh                       # 全量自检 + 多插件构建脚本
