@@ -99,6 +99,16 @@
 
 > **更新机制因宿主而异**：Claude Code / ZCode / Codex / DSH 均统一按 SemVer 版本号更新（随根 `VERSION` 升号），Qoder 本地 ZIP 安装需在新版本构建后重新导入；Antigravity 的 GitHub URL 安装为一次性 clone 落盘，不会自动检查远端更新，升级需重新执行一次 `agy plugin install`（覆盖安装，保留启用/禁用状态）；DSH 市场收录前用 git 安装请固定 commit 或分支。
 
+### Qoder（本地 ZIP 导入 / 发布中心提审）
+
+Qoder 公开市场采用**发布中心审核制**，不读取 GitHub 仓库的市场清单，因此不走「添加插件市场」路径，而是使用构建产物安装或提审：
+
+1. **获取 ZIP**：运行 `./scripts/build.sh` 后，`plugins/eng-system/` 下会生成 `eng-system-<version>-qoder.zip`——顶层直接包含 `.qoder-plugin/plugin.json` 与 `skills/`、`templates/` 等组件目录（需本机有 `zip` 命令；缺失时构建会提示并跳过打包）
+2. **本地安装**：将 ZIP 作为本地插件导入 Qoder，安装到用户级插件缓存（默认 `~/.qoder/plugins/cache/local/eng-system/<version>/`；Qoder CN 为 `~/.qoder-cn/plugins/cache/local/...`）
+3. **生效验证**：重启 Qoder（或先在插件列表确认版本），新开会话用触发语验证——如「这个项目该从哪看起」命中 `eng-system`，「帮我拆里程碑」命中 `eng-milestone`
+4. **升级**：新版本构建后重新导入同名 ZIP，新旧版本按版本目录并存并启用新版本
+5. **上架**：把同一份 ZIP 连同图标、展示信息与自测报告提交 Qoder 发布中心审核；通过后可直接在 Qoder 插件市场搜索 `eng-system` 安装
+
 ### 零安装（不装插件）
 
 适合只想用技能、不想装插件的场景：

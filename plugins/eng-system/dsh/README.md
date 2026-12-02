@@ -102,6 +102,16 @@ This plugin is distributed via the **TidaltoLabs/tidalto-plugins** marketplace r
 
 > **Update mechanics differ per host**: Claude Code, ZCode, Codex, and DSH all track updates via SemVer (bumped together with root `VERSION`); Qoder local ZIP installs must be re-imported after a new build; Antigravity GitHub URL installs are one-shot clones and do not auto-check upstream — re-run `agy plugin install` to update (your enabled/disabled toggle is preserved); until a DSH marketplace listing exists, pin a commit or branch when installing via git.
 
+### Qoder (local ZIP / review submission)
+
+Qoder's public marketplace is review-based and does not read GitHub marketplace manifests, so skip "add marketplace" and use the built ZIP instead:
+
+1. **Get the ZIP**: run `./scripts/build.sh`; it emits `eng-system-<version>-qoder.zip` under `plugins/eng-system/` with `.qoder-plugin/plugin.json` plus `skills/`, `templates/`, and other component directories at the ZIP top level (requires the `zip` command locally; the build warns and skips packaging if it is missing)
+2. **Local install**: import the ZIP as a local plugin in Qoder; it lands in the user-scope plugin cache (default `~/.qoder/plugins/cache/local/eng-system/<version>/`; `~/.qoder-cn/plugins/cache/local/...` for Qoder CN)
+3. **Verify it loaded**: restart Qoder (or check the version in the plugin list), then start a new session and try a trigger phrase — e.g. "where should I start reading this project" for `eng-system`, or "break this into milestones" for `eng-milestone`
+4. **Upgrade**: rebuild and re-import the same-named ZIP; versions coexist per directory and the new one is enabled
+5. **Publish**: submit the same ZIP through Qoder's publishing center together with listing assets and a self-test report; once approved, install `eng-system` from the Qoder plugin marketplace
+
 ### Zero install (no plugin)
 
 For using the skills without installing a plugin:
