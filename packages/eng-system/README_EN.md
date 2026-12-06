@@ -91,7 +91,7 @@ This plugin is distributed via the **TidaltoLabs/tidalto-plugins** marketplace r
 | **Codex CLI** | `.agents/plugins/marketplace.json` | `codex plugin marketplace add TidaltoLabs/tidalto-plugins` → `codex plugin add eng-system@tidalto-plugins` |
 | **ZCode** | `.claude-plugin/marketplace.json` (preferred) & root `marketplace.json` | Plugin Marketplace → Add → Add plugin marketplace → enter `TidaltoLabs/tidalto-plugins` (**UI only, no CLI**) |
 | **Qoder** | none (review-based publishing center; GitHub marketplace manifests are not read) | import the built `plugins/eng-system/eng-system-<version>-qoder.zip` locally (`.qoder-plugin/plugin.json` at the ZIP top level); once listed, search `eng-system` in the Qoder plugin marketplace |
-| **MiniMax Code** | none (official marketplace is review-based via the submission form; GitHub marketplace manifests are not read) | local install: copy the built `plugins/eng-system/minimax/` into `~/.minimax/plugins/eng-system/` (the Desktop rescans it automatically); once listed, search `eng-system` in the MiniMax Code plugin marketplace |
+| **MiniMax Code** | `.agents/plugins/marketplace.json` (read by the "add marketplace" entry); the official marketplace is review-based via the submission form | "Import from a Git repository" must point at the product subdirectory `.../tree/main/plugins/eng-system/minimax` (the repo root fails); or copy `plugins/eng-system/minimax/` into `~/.minimax/plugins/eng-system/`; once listed, search `eng-system` in the MiniMax Code plugin marketplace |
 | **Cursor / Copilot** | same as Codex (Agent Plugins 1.0) | add `TidaltoLabs/tidalto-plugins` in the plugin panel |
 | **Antigravity** | not on a marketplace yet | CLI install from GitHub subdir: `agy plugin install https://github.com/TidaltoLabs/tidalto-plugins/tree/main/plugins/eng-system/antigravity` (syncs automatically to App / IDE; or copy `plugins/eng-system/antigravity/` to `~/.gemini/config/plugins/eng-system/` or a project's `.agents/plugins/eng-system/`) |
 | **DSH** | not on a marketplace yet | bundle install: `dsh plugin --profile web add "git+https://github.com/TidaltoLabs/tidalto-plugins.git#main&path:plugins/eng-system/dsh"` (or a local repo path); zero-install in [adapters/dsh/README.md](adapters/dsh/README.md) |
@@ -110,15 +110,32 @@ Qoder's public marketplace is review-based and does not read GitHub marketplace 
 4. **Upgrade**: rebuild and re-import the same-named ZIP; versions coexist per directory and the new one is enabled
 5. **Publish**: submit the same ZIP through Qoder's publishing center together with listing assets and a self-test report; once approved, install `eng-system` from the Qoder plugin marketplace
 
-### MiniMax Code (local install / official marketplace submission)
+### MiniMax Code (three install paths)
 
-The official MiniMax Code marketplace **does not read GitHub marketplace manifests**: plugins reach it only through the submission form (ZIP attachment or a public GitHub repository plus a Plugin subdirectory). Local use goes through the `plugins` directory inside the data directory.
+The MiniMax Code client has three ways in, and **each one reads a different file from a different place** — point it at the wrong place and the plugin is simply not discovered:
+
+| Path | What to enter | What the client actually reads |
+|---|---|---|
+| **Add plugin marketplace** | `TidaltoLabs/tidalto-plugins` | `.agents/plugins/marketplace.json` at the repository root, then each entry's `source` |
+| **Import from a Git repository** | `https://github.com/TidaltoLabs/tidalto-plugins/tree/main/plugins/eng-system/minimax` | that **subdirectory** as the package root, reading `.minimax-plugin/plugin.json` |
+| **Local copy** | `plugins/eng-system/minimax/` → `~/.minimax/plugins/eng-system/` | the `plugins` source inside the data directory; the Desktop rescans it |
+
+> ⚠️ **Do not enter the repository root for "Import from a Git repository"**: this repository is a multi-plugin marketplace, so its root holds a marketplace catalog but no plugin manifest — the client reports a missing plugin manifest. That entry point must point at **one plugin's product directory**.
+>
+> The client recognizes exactly three package shapes: a root `plugin.json` (Agent Plugins 1.0), `.minimax-plugin/plugin.json` (the official MiniMax format), and `.claude-plugin/plugin.json` / `.codex-plugin/plugin.json` (compatible formats). Exactly three products in this repository can therefore be imported into MiniMax Code:
+
+| Product directory | Recognized as | Import URL |
+|---|---|---|
+| `plugins/eng-system/minimax/` | MiniMax Plugin (official format, recommended) | `https://github.com/TidaltoLabs/tidalto-plugins/tree/main/plugins/eng-system/minimax` |
+| `plugins/eng-system/agent-plugins/` | Agent Plugins 1.0 | `.../tree/main/plugins/eng-system/agent-plugins` |
+| `plugins/eng-system/claude/` | compatible format (Claude Code shape) | `.../tree/main/plugins/eng-system/claude` |
+
+> `qoder/`, `zcode/`, `antigravity/` and `dsh/` use other hosts' private package formats; MiniMax Code cannot read them — do not try to import their addresses.
 
 1. **Build artifacts**: `./scripts/build.sh` produces `plugins/eng-system/minimax/` (the official package, with `.minimax-plugin/plugin.json` and `icon.png` at its root) and `plugins/eng-system/eng-system-<version>-minimax.zip` (for submission, with `.minimax-plugin/` directly at the ZIP top level)
-2. **Local install**: copy the contents of `plugins/eng-system/minimax/` into `~/.minimax/plugins/eng-system/` (`~/.minimax-<profile>/plugins/eng-system/` for a profile directory); the Desktop rescans it automatically, no manual refresh needed
-3. **Verify it loaded**: start a new session and try a trigger phrase — e.g. "where should I start reading this project" for `eng-system`, or "break this into milestones" for `eng-milestone`; runtime skill names look like `eng-system:eng-audit`
-4. **Upgrade**: the official marketplace updates by SemVer; a local copy must be overwritten after each new build
-5. **Publish**: submit the same ZIP (or the `plugins/eng-system/minimax/` subdirectory of the public repository) through the official submission form, pick region CN / US and the Desktop target, and fill in display name `Engineering System`, category `Productivity`, and up to 3 example queries
+2. **Verify it loaded**: start a new session and try a trigger phrase — e.g. "where should I start reading this project" for `eng-system`, or "break this into milestones" for `eng-milestone`; runtime skill names look like `eng-system:eng-audit`
+3. **Upgrade**: the official marketplace updates by SemVer; a Git import is a snapshot of the commit it resolved, so it must be re-imported to upgrade; a local copy must be overwritten after each new build
+4. **Publish**: submit the same ZIP (or the `plugins/eng-system/minimax/` subdirectory of the public repository) through the official submission form, pick region CN / US and the Desktop target, and fill in display name `Engineering System`, category `Productivity`, and up to 3 example queries
 
 > The package normalization rules and the submission checklist live in [adapters/minimax/README.md](adapters/minimax/README.md); `*.sh` files ship as 0644 and the skill bodies call them through an explicit `bash <script path>`.
 

@@ -13,6 +13,12 @@ updated: 2026-12-06
 
 ## [Unreleased]
 
+### 修复
+
+- **MiniMax Code 安装指引纠正**：客户端「从 Git 仓库导入」把**仓库或子目录本身当作单个插件包**读取，包根必须命中它认得的清单格式（包根 `plugin.json` / `.minimax-plugin/plugin.json` / `.claude-plugin/plugin.json` / `.codex-plugin/plugin.json`）。本仓库根目录是多插件市场清单、不是插件包，直接填仓库根必然报「找不到插件清单」。
+  - `README.md` / `README_EN.md`：MiniMax Code 章节改为「三条安装路径」（添加插件市场 / 从 Git 仓库导入产物子目录 / 本地复制），并列出三个可被 MiniMax Code 识别的产物及其确切导入地址，标注 `qoder/`、`zcode/`、`antigravity/`、`dsh/` 为其他宿主私有格式、不可用于导入
+  - `adapters/minimax/README.md`：新增「从 Git 仓库导入（客户端入口）」一节，说明包根清单优先级与三个导入地址
+
 ## [0.3.6] - 2026-12-06
 
 ### 新增

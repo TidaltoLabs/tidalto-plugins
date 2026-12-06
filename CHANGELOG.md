@@ -21,6 +21,10 @@ updated: 2026-12-06
   - `scripts/build.sh` 升级为多插件自动发现、全清单一致性校验与分宿主构建
   - 重写中英文根 `README.md` / `README_EN.md` 与 `AGENTS.md`
 
+### 修复
+
+- **MiniMax Code 安装指引纠正**：客户端「从 Git 仓库导入」按插件包根读取清单（包根 `plugin.json` / `.minimax-plugin/plugin.json` / `.claude-plugin/plugin.json` / `.codex-plugin/plugin.json`），仓库根只有市场清单时导入必然失败——本仓库根目录是多插件市场清单，填仓库根会报「找不到插件清单」。根 `README.md` / `README_EN.md` 与 `packages/eng-system/adapters/minimax/README.md` 改为给出「添加插件市场 / 从 Git 仓库导入产物子目录 / 本地复制」三条路径与确切导入地址
+
 ### 新增
 
 - `eng-system` 升级至 **v0.3.6**：新增 MiniMax Code 宿主适配（`packages/eng-system/adapters/minimax/.minimax-plugin/plugin.json` → `plugins/eng-system/minimax/`），`scripts/build.sh` 同步产出官方市场投稿用 `eng-system-<version>-minimax.zip`（ZIP 顶层直接为 `.minimax-plugin/`）并新增 MiniMax 清单规范自检；`eng-system` 完整历史见 [packages/eng-system/CHANGELOG.md](packages/eng-system/CHANGELOG.md)

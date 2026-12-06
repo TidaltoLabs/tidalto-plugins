@@ -86,10 +86,13 @@ Qoder's public marketplace is **review-based via its publishing center**; it doe
 
 ### MiniMax Code
 
-The official MiniMax Code marketplace **does not read GitHub marketplace manifests**: plugins reach it only through the submission form (ZIP attachment or a public GitHub repository plus a Plugin subdirectory). Local use goes through the `plugins` directory inside the data directory. The build emits `plugins/eng-system/minimax/` (the official package, with `.minimax-plugin/plugin.json` at its root) and the submission ZIP `plugins/eng-system/eng-system-<version>-minimax.zip`:
+MiniMax Code has three ways in, and **each one reads a different file from a different place** — point it at the wrong place and the plugin is simply not discovered:
 
-- **Local install**: copy `plugins/eng-system/minimax/` into `~/.minimax/plugins/eng-system/`; the Desktop rescans it automatically;
-- **Official marketplace**: once listed, search `eng-system` in the plugin marketplace; upgrades follow the official SemVer version.
+- **Add plugin marketplace**: enter `TidaltoLabs/tidalto-plugins`; the client reads `.agents/plugins/marketplace.json` at the repository root and resolves every entry's `source`;
+- **Import from a Git repository**: you must enter **one plugin's product subdirectory** — `https://github.com/TidaltoLabs/tidalto-plugins/tree/main/plugins/eng-system/minimax` (the official MiniMax format; `.../plugins/eng-system/agent-plugins` and `.../plugins/eng-system/claude` are recognized too). **Entering the repository root fails** — the root holds a multi-plugin marketplace catalog, not a plugin package;
+- **Local install**: copy `plugins/eng-system/minimax/` into `~/.minimax/plugins/eng-system/`; the Desktop rescans it automatically.
+
+The build emits `plugins/eng-system/minimax/` (the official package, with `.minimax-plugin/plugin.json` at its root) and the submission ZIP `plugins/eng-system/eng-system-<version>-minimax.zip`. The official listing catalog is reachable only through the submission form; once listed, search `eng-system` in the plugin marketplace — upgrades follow the official SemVer version.
 
 ### DSH (DeepSeek Harness)
 
@@ -110,7 +113,7 @@ For zero-install usage, see [packages/eng-system/adapters/dsh/README.md](package
 | `.agents/plugins/marketplace.json` | Codex CLI / Cursor / Copilot | `plugins/<plugin>/agent-plugins/` | SemVer (bumped with each plugin's `VERSION`) |
 | `marketplace.json` | ZCode root / official marketplace format | `plugins/<plugin>/zcode/` | SemVer (bumped with each plugin's `VERSION`) |
 | Local ZIP / publishing center | Qoder | `plugins/<plugin>/qoder/` (plus `<plugin>-<version>-qoder.zip`) | SemVer (bumped with each plugin's `VERSION`; ZIP rebuilt on every build) |
-| Official package / submission ZIP | MiniMax Code | `plugins/<plugin>/minimax/` (plus `<plugin>-<version>-minimax.zip`) | Official marketplace updates by SemVer; local copies must be re-copied |
+| Official package / submission ZIP | MiniMax Code | `plugins/<plugin>/minimax/` (plus `<plugin>-<version>-minimax.zip`) | Official marketplace updates by SemVer; a Git import is a snapshot of the commit it resolved and must be re-imported to upgrade; local copies must be re-copied |
 | Subdirectory install | Antigravity / DSH | `plugins/<plugin>/antigravity/`, `dsh/` | Antigravity: re-run `agy plugin install`; DSH: track git ref / bundle version |
 
 ---

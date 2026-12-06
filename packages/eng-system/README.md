@@ -91,7 +91,7 @@
 | **Codex CLI** | `.agents/plugins/marketplace.json` | `codex plugin marketplace add TidaltoLabs/tidalto-plugins` → `codex plugin add eng-system@tidalto-plugins` |
 | **ZCode** | `.claude-plugin/marketplace.json`（优先）与根 `marketplace.json` | 插件市场 → 添加 → 添加插件市场 → 填 `TidaltoLabs/tidalto-plugins`（**仅 UI 入口，无 CLI**） |
 | **Qoder** | 无（发布中心审核制，不读取 GitHub 市场清单） | 本地导入构建产出的 `plugins/eng-system/eng-system-<version>-qoder.zip`（顶层含 `.qoder-plugin/plugin.json`）；公开市场上架后可直接搜索 `eng-system` 安装 |
-| **MiniMax Code** | 无（官方市场经飞书投稿审核，不读取 GitHub 市场清单） | 本地安装：复制构建产物 `plugins/eng-system/minimax/` 到 `~/.minimax/plugins/eng-system/`（Desktop 自动重扫识别）；官方市场上架后可在插件市场搜索 `eng-system` 安装 |
+| **MiniMax Code** | `.agents/plugins/marketplace.json`（「添加插件市场」入口读取）；官方市场经飞书投稿审核 | 「从 Git 仓库导入」须指向产物子目录 `.../tree/main/plugins/eng-system/minimax`（填仓库根会失败）；也可复制 `plugins/eng-system/minimax/` 到 `~/.minimax/plugins/eng-system/`；官方市场上架后可在插件市场搜索 `eng-system` 安装 |
 | **Cursor / Copilot** | 同 Codex（Agent Plugins 1.0） | 插件面板添加 `TidaltoLabs/tidalto-plugins` |
 | **Antigravity** | 暂未上架市场 | CLI 从 GitHub 子目录安装：`agy plugin install https://github.com/TidaltoLabs/tidalto-plugins/tree/main/plugins/eng-system/antigravity`（安装后 App / IDE 自动同步；也可复制 `plugins/eng-system/antigravity/` 到 `~/.gemini/config/plugins/eng-system/` 或业务项目 `.agents/plugins/eng-system/`） |
 | **DSH** | 暂未上架市场 | bundle 安装：`dsh plugin --profile web add "git+https://github.com/TidaltoLabs/tidalto-plugins.git#main&path:plugins/eng-system/dsh"`（或本地仓库路径）；零安装见 [adapters/dsh/README.md](adapters/dsh/README.md) |
@@ -110,15 +110,32 @@ Qoder 公开市场采用**发布中心审核制**，不读取 GitHub 仓库的�
 4. **升级**：新版本构建后重新导入同名 ZIP，新旧版本按版本目录并存并启用新版本
 5. **上架**：把同一份 ZIP 连同图标、展示信息与自测报告提交 Qoder 发布中心审核；通过后可直接在 Qoder 插件市场搜索 `eng-system` 安装
 
-### MiniMax Code（本地安装 / 官方市场投稿）
+### MiniMax Code（三条安装路径）
 
-MiniMax Code 的官方插件市场**不读取 GitHub 市场清单**，只能通过飞书投稿表单提交（ZIP 附件或公开 GitHub 仓库 + Plugin 子目录）；本地使用则走数据目录下的 `plugins` 源。
+MiniMax Code 客户端有三种接入方式，**填的位置不同、客户端读到的文件也不同**——填错位置就会出现「发现不了插件」：
+
+| 路径 | 填什么 | 客户端实际读取 |
+|---|---|---|
+| **添加插件市场** | `TidaltoLabs/tidalto-plugins` | 仓库根的 `.agents/plugins/marketplace.json`，再按清单里每个条目的 `source` 解析插件包 |
+| **从 Git 仓库导入** | `https://github.com/TidaltoLabs/tidalto-plugins/tree/main/plugins/eng-system/minimax` | 该**子目录**作为插件包根，读包根的 `.minimax-plugin/plugin.json` |
+| **本地复制** | `plugins/eng-system/minimax/` → `~/.minimax/plugins/eng-system/` | 数据目录下的 `plugins` 源，Desktop 自动重扫 |
+
+> ⚠️ **「从 Git 仓库导入」不能填仓库根地址**：本仓库是多插件市场仓库，根目录只有市场清单、没有插件清单，客户端会直接报「找不到插件清单」。该入口必须指向**单个插件的产物目录**。
+>
+> 客户端只识别三类包格式：包根 `plugin.json`（Agent Plugins 1.0）、`.minimax-plugin/plugin.json`（MiniMax 官方格式）、`.claude-plugin/plugin.json` 与 `.codex-plugin/plugin.json`（兼容格式）。因此本仓库可被 MiniMax Code 导入的产物有且只有三个：
+
+| 产物目录 | 客户端识别为 | 导入地址 |
+|---|---|---|
+| `plugins/eng-system/minimax/` | MiniMax Plugin（官方格式，推荐） | `https://github.com/TidaltoLabs/tidalto-plugins/tree/main/plugins/eng-system/minimax` |
+| `plugins/eng-system/agent-plugins/` | Agent Plugins 1.0 | `.../tree/main/plugins/eng-system/agent-plugins` |
+| `plugins/eng-system/claude/` | 兼容格式（Claude Code 形态） | `.../tree/main/plugins/eng-system/claude` |
+
+> `qoder/`、`zcode/`、`antigravity/`、`dsh/` 是其他宿主的私有包格式，MiniMax Code 无法识别，不要拿它们的地址去导入。
 
 1. **构建产物**：运行 `./scripts/build.sh` 后得到 `plugins/eng-system/minimax/`（官方包，根含 `.minimax-plugin/plugin.json` 与 `icon.png`）与 `plugins/eng-system/eng-system-<version>-minimax.zip`（投稿用，ZIP 顶层直接是 `.minimax-plugin/`）
-2. **本地安装**：把 `plugins/eng-system/minimax/` 的内容复制到 `~/.minimax/plugins/eng-system/`（profile 目录为 `~/.minimax-<profile>/plugins/eng-system/`）；Desktop 会自动重扫识别，无需手动刷新
-3. **生效验证**：新开会话用触发语验证——如「这个项目该从哪看起」命中 `eng-system`，「帮我拆里程碑」命中 `eng-milestone`；运行时技能名形如 `eng-system:eng-audit`
-4. **升级**：官方市场上架后随 SemVer 更新；本地副本需在新版本构建后重新覆盖复制
-5. **投稿上架**：把同一份 ZIP（或公开仓库的 `plugins/eng-system/minimax/` 子目录）提交到官方投稿表单，选区域 CN / US、启用端「桌面端」，填写展示名 `Engineering System`、分类 `Productivity` 与最多 3 条示例 query
+2. **生效验证**：新开会话用触发语验证——如「这个项目该从哪看起」命中 `eng-system`，「帮我拆里程碑」命中 `eng-milestone`；运行时技能名形如 `eng-system:eng-audit`
+3. **升级**：官方市场上架后随 SemVer 更新；「从 Git 仓库导入」按导入时的 commit 取快照，升级需重新导入；本地副本需在新版本构建后重新覆盖复制
+4. **投稿上架**：把同一份 ZIP（或公开仓库的 `plugins/eng-system/minimax/` 子目录）提交到官方投稿表单，选区域 CN / US、启用端「桌面端」，填写展示名 `Engineering System`、分类 `Productivity` 与最多 3 条示例 query
 
 > 官方包规范化与投稿清单见 [adapters/minimax/README.md](adapters/minimax/README.md)；包内 `*.sh` 统一降为 0644，技能正文以 `bash <脚本路径>` 显式调用。
 

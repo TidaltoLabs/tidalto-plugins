@@ -86,10 +86,13 @@ Qoder 公开市场采用**发布中心审核制**，不支持把 GitHub 仓库�
 
 ### MiniMax Code
 
-MiniMax Code 的官方插件市场**不读取 GitHub 市场清单**，只能通过飞书投稿表单提交（ZIP 附件或公开 GitHub 仓库 + Plugin 子目录）；本地使用走数据目录下的 `plugins` 源。构建脚本会产出 `plugins/eng-system/minimax/`（官方包，根含 `.minimax-plugin/plugin.json`）与投稿用 `plugins/eng-system/eng-system-<version>-minimax.zip`：
+MiniMax Code 有三种接入方式，**填的位置不同，客户端读到的文件也不同**——填错位置就会出现「发现不了插件」：
 
-- **本地安装**：把 `plugins/eng-system/minimax/` 复制到 `~/.minimax/plugins/eng-system/`，Desktop 自动重扫识别；
-- **官方市场**：投稿上架后可在插件市场搜索 `eng-system` 安装，升级随官方 SemVer 更新。
+- **添加插件市场**：填 `TidaltoLabs/tidalto-plugins`，客户端读仓库根的 `.agents/plugins/marketplace.json`，再按清单逐个解析插件包；
+- **从 Git 仓库导入**：必须填**单个插件的产物子目录** `https://github.com/TidaltoLabs/tidalto-plugins/tree/main/plugins/eng-system/minimax`（MiniMax 官方格式；另有 `.../plugins/eng-system/agent-plugins` 与 `.../plugins/eng-system/claude` 两种同样可识别的格式）。**填仓库根地址会失败**——根目录是多插件市场清单，不是插件包；
+- **本地安装**：把 `plugins/eng-system/minimax/` 复制到 `~/.minimax/plugins/eng-system/`，Desktop 自动重扫识别。
+
+构建脚本会产出 `plugins/eng-system/minimax/`（官方包，根含 `.minimax-plugin/plugin.json`）与投稿用 `plugins/eng-system/eng-system-<version>-minimax.zip`；官方上架目录只能经飞书投稿表单进入，上架后可在插件市场搜索 `eng-system` 安装，升级随官方 SemVer 更新。
 
 ### DSH（DeepSeek Harness）
 
@@ -110,7 +113,7 @@ dsh plugin --profile web add "git+https://github.com/TidaltoLabs/tidalto-plugins
 | `.agents/plugins/marketplace.json` | Codex CLI / Cursor / Copilot | `plugins/<plugin>/agent-plugins/` | SemVer（随各插件 `VERSION` 升号） |
 | `marketplace.json` | ZCode 根清单 / 官方市场格式 | `plugins/<plugin>/zcode/` | SemVer（随各插件 `VERSION` 升号） |
 | 本地 ZIP / 发布中心 | Qoder | `plugins/<plugin>/qoder/`（另产出 `<plugin>-<version>-qoder.zip`） | SemVer（随各插件 `VERSION` 升号；ZIP 每次构建重新生成） |
-| 官方包 / 投稿 ZIP | MiniMax Code | `plugins/<plugin>/minimax/`（另产出 `<plugin>-<version>-minimax.zip`） | 官方市场按 SemVer 更新；本地副本需重新复制 |
+| 官方包 / 投稿 ZIP | MiniMax Code | `plugins/<plugin>/minimax/`（另产出 `<plugin>-<version>-minimax.zip`） | 官方市场按 SemVer 更新；「从 Git 仓库导入」取的是导入时 commit 的快照，升级需重新导入；本地副本需重新复制 |
 | 子目录直装 | Antigravity / DSH | `plugins/<plugin>/antigravity/`、`dsh/` | Antigravity 重跑 `install` 覆盖升级；DSH 随 git ref / bundle 版本 |
 
 ---

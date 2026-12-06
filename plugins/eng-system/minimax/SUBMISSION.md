@@ -16,6 +16,25 @@
 | 不接受依赖可执行位的文件 | 官方包内 `*.sh` 统一降为 0644，技能正文用 `bash <脚本路径>` 显式解释器调用 |
 | ZIP 顶层直接是 `.minimax-plugin/`，不得多套一层 | 构建产出 `plugins/eng-system/eng-system-<version>-minimax.zip` |
 
+## 从 Git 仓库导入（客户端入口）
+
+MiniMax Code 客户端的「从 Git 仓库导入」把**仓库或子目录本身当作一个插件包**读取，包根必须命中它认得的清单格式：
+
+| 包根清单位置 | 格式 | 本仓库对应目录 |
+|---|---|---|
+| 包根 `plugin.json` | Agent Plugins 1.0 | `plugins/eng-system/agent-plugins/` |
+| `.minimax-plugin/plugin.json` | MiniMax 官方格式 | `plugins/eng-system/minimax/` |
+| `.claude-plugin/plugin.json` | 兼容格式（Claude Code 形态） | `plugins/eng-system/claude/` |
+| `.codex-plugin/plugin.json` | 兼容格式（Codex 形态） | 无 |
+
+导入地址（GitHub 仓库可指定子目录）：
+
+- `https://github.com/TidaltoLabs/tidalto-plugins/tree/main/plugins/eng-system/minimax`（推荐）
+- `https://github.com/TidaltoLabs/tidalto-plugins/tree/main/plugins/eng-system/agent-plugins`
+- `https://github.com/TidaltoLabs/tidalto-plugins/tree/main/plugins/eng-system/claude`
+
+> **不要填仓库根地址**：本仓库是多插件市场仓库，根目录只有市场清单、没有插件清单，客户端会报「找不到插件清单」。
+
 ## 本地安装（桌面端）
 
 MiniMax Code 的本地插件源是数据目录下的 `plugins`（默认 `~/.minimax/plugins/`，profile 目录下为 `~/.minimax-<profile>/plugins/`）：
@@ -36,7 +55,7 @@ cp -R plugins/eng-system/minimax/. ~/.minimax/plugins/eng-system/
 
 ## 官方市场投稿
 
-MiniMax 官方插件市场**不读取 GitHub 市场清单**，只能通过飞书投稿表单提交（ZIP 附件或公开 GitHub 仓库 + Plugin 子目录）：
+MiniMax **官方上架目录**不读取 GitHub 市场清单，只能通过飞书投稿表单提交（ZIP 附件或公开 GitHub 仓库 + Plugin 子目录）。这与客户端本地的「添加插件市场」入口是两回事——后者读的是仓库根的 `.agents/plugins/marketplace.json`：
 
 1. 构建并取得 `plugins/eng-system/eng-system-<version>-minimax.zip`（或直接用公开仓库的 `plugins/eng-system/minimax/` 子目录作为 GitHub 来源）
 2. 在投稿表单选择「新 Plugin」或「更新已有 Plugin」，目标区域 CN / US，启用端选「桌面端」
