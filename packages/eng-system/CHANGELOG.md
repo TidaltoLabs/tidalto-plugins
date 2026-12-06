@@ -2,7 +2,7 @@
 title: 变更记录
 type: changelog
 status: active
-updated: 2026-12-03
+updated: 2026-12-06
 ---
 
 # CHANGELOG
@@ -12,6 +12,20 @@ updated: 2026-12-03
 ---
 
 ## [Unreleased]
+
+## [0.3.6] - 2026-12-06
+
+### 新增
+
+- **MiniMax Code 适配（`adapters/minimax/.minimax-plugin/plugin.json` → `plugins/eng-system/minimax/`）**：官方 MiniMax Plugin 清单（`schemaVersion: 1`、`author` 为字符串、`category: Productivity`、`exampleQueries` 三条），7 个技能按 `skills/<name>/SKILL.md` 形式随包分发，`../../templates/` 相对引用在包内可解析；包根 `icon.png` 由 `logos/logo.png` 映射产出，二进制不重复维护
+- **官方市场投稿 ZIP**：`scripts/build.sh` 构建时自动产出 `plugins/eng-system/eng-system-<version>-minimax.zip`——ZIP 顶层直接为 `.minimax-plugin/` 与 `icon.png`、`skills/`、`templates/` 等组件目录（≤64MiB、无多余嵌套），同时用于官方市场投稿与本地安装
+- **构建期规范自检**：`scripts/build.sh check` 新增 MiniMax 清单校验——必填字段、官方分类枚举、`icon` 路径合法性、`skills` 引用完整性与技能 frontmatter 一致性、禁用 `darkIcon` 与 `hooks`
+- **适配说明文档**：`adapters/minimax/README.md` 给出官方规范对照表、本地安装步骤与投稿自查清单（构建时随包产出为 `SUBMISSION.md`）
+
+### 变更
+
+- **技能可选脚本改用显式解释器调用**：`eng-audit` / `eng-bootstrap` / `eng-research` / `eng-decision` 中的脚本统一写为 `bash <技能目录>/scripts/<脚本>.sh`（跨技能引用写为 `bash <eng-bootstrap 技能目录>/scripts/number-inventory.sh`）——官方包不接受依赖可执行位的文件，正文给出解释器与基址后包内可安全降为 0644
+- `README.md` / `README_EN.md`：安装表新增 MiniMax Code 行与专节（本地安装 + 官方市场投稿两条路径）；根 `README.md` / `README_EN.md` 的宿主矩阵、宿主清单表与仓库结构同步新增 MiniMax Code
 
 ## [0.3.5] - 2026-12-03
 

@@ -84,7 +84,7 @@ related: ["[[相关文档]]"]
 
 ## 五、多轮调研的编号与留痕
 
-- 编号顺延：`docs/research/01-…`、`02-…`，**不得复用已占用编号**（预检用 `eng-bootstrap` 技能目录下的 `scripts/number-inventory.sh`）
+- 编号顺延：`docs/research/01-…`、`02-…`，**不得复用已占用编号**（预检用 `bash <eng-bootstrap 技能目录>/scripts/number-inventory.sh`）
 - 每轮独立成文，**不修改历史报告的论证部分**；推翻结论写进新报告的「对前序的修订」表
 - `docs/research/README.md` 是**调研索引的唯一权威**，五列：编号 / 文档 / 阶段 / 状态 / 一句话结论
 
@@ -117,7 +117,7 @@ related: ["[[相关文档]]"]
 ```
 
 **判据**：改完后全库搜索旧结论关键词，应只出现在「修订记录」里。
-可选脚本加速：本技能目录下的 `scripts/keyword-residue.sh <旧结论关键词>…`——剔除代码块与留痕行后报告残留位置；无脚本环境手工 `grep -rn '<关键词>' --include='*.md' .` 后人工剔除留痕行。
+可选脚本加速：`bash <技能目录>/scripts/keyword-residue.sh <旧结论关键词>…`（`<技能目录>` 指本技能所在目录）——剔除代码块与留痕行后报告残留位置；无脚本环境手工 `grep -rn '<关键词>' --include='*.md' .` 后人工剔除留痕行。
 
 ---
 

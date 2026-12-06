@@ -1,7 +1,7 @@
 {
   "name": "eng-system",
   "displayName": "Engineering System",
-  "version": "0.3.5",
+  "version": "0.3.6",
   "description": "Seven engineering documentation skills: entry routing, bootstrap, research protocol, decision records, architecture specs, milestone planning & acceptance, and consistency audit. Works in any project that needs long-term maintained docs.",
   "descriptionZh": "工程文档体系技能组：总入口路由、骨架引导、调研协议、决策记录、架构规格、里程碑规划与验收、一致性审查。适用于任何需要长期维护文档的项目。",
   "author": {

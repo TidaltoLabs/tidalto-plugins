@@ -23,10 +23,10 @@
 
 ## 插件目录
 
-| 插件 | 版本 | 简介 | 技能数 | Claude Code | Codex / Cursor / Copilot | Antigravity | ZCode | DSH | Qoder | 文档 |
-|---|---:|---|---:|:---:|:---:|:---:|:---:|:---:|:---:|---|
-| **[eng-system](packages/eng-system/README.md)** | `0.3.5` | 工程文档体系技能组：接手导览、骨架引导、调研协议、决策记录、架构规格、里程碑规划与验收、一致性审查 | 7 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | [中文](packages/eng-system/README.md) · [EN](packages/eng-system/README_EN.md) |
-| **[brand-kit-maker](packages/brand-kit-maker/README.md)** | `0.1.2` | 品牌制作套件：从品牌需求与设计讨论出发，定稿 Logo、配色、文案与字体，并导出完整站点品牌套件 | 1 | ✅ | ✅ | — | — | — | — | [中文](packages/brand-kit-maker/README.md) · [EN](packages/brand-kit-maker/README_EN.md) |
+| 插件 | 版本 | 简介 | 技能数 | Claude Code | Codex / Cursor / Copilot | Antigravity | ZCode | DSH | Qoder | MiniMax Code | 文档 |
+|---|---:|---|---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|---|
+| **[eng-system](packages/eng-system/README.md)** | `0.3.6` | 工程文档体系技能组：接手导览、骨架引导、调研协议、决策记录、架构规格、里程碑规划与验收、一致性审查 | 7 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | [中文](packages/eng-system/README.md) · [EN](packages/eng-system/README_EN.md) |
+| **[brand-kit-maker](packages/brand-kit-maker/README.md)** | `0.1.2` | 品牌制作套件：从品牌需求与设计讨论出发，定稿 Logo、配色、文案与字体，并导出完整站点品牌套件 | 1 | ✅ | ✅ | — | — | — | — | — | [中文](packages/brand-kit-maker/README.md) · [EN](packages/brand-kit-maker/README_EN.md) |
 
 > **为什么 `brand-kit-maker` 目前仅开放给 Claude Code 与 Codex？**
 > 该插件的设计讨论阶段依赖宿主会话原生的图像生成与看图评审能力，目前优先承接给默认具备生图能力的 Claude Code 与 Codex；导出脚本基于 Windows PowerShell 7。后续视其他宿主的生图能力与跨平台导出脚本完善后再扩展。
@@ -84,6 +84,13 @@ Qoder 公开市场采用**发布中心审核制**，不支持把 GitHub 仓库�
 - **本地安装**：将 ZIP 作为本地插件导入 Qoder（安装到用户级插件目录）；
 - **公开市场**：上架审核通过后，可直接在 Qoder 插件市场搜索 `eng-system` 安装，升级随市场版本（SemVer）更新。
 
+### MiniMax Code
+
+MiniMax Code 的官方插件市场**不读取 GitHub 市场清单**，只能通过飞书投稿表单提交（ZIP 附件或公开 GitHub 仓库 + Plugin 子目录）；本地使用走数据目录下的 `plugins` 源。构建脚本会产出 `plugins/eng-system/minimax/`（官方包，根含 `.minimax-plugin/plugin.json`）与投稿用 `plugins/eng-system/eng-system-<version>-minimax.zip`：
+
+- **本地安装**：把 `plugins/eng-system/minimax/` 复制到 `~/.minimax/plugins/eng-system/`，Desktop 自动重扫识别；
+- **官方市场**：投稿上架后可在插件市场搜索 `eng-system` 安装，升级随官方 SemVer 更新。
+
 ### DSH（DeepSeek Harness）
 
 ```bash
@@ -103,6 +110,7 @@ dsh plugin --profile web add "git+https://github.com/TidaltoLabs/tidalto-plugins
 | `.agents/plugins/marketplace.json` | Codex CLI / Cursor / Copilot | `plugins/<plugin>/agent-plugins/` | SemVer（随各插件 `VERSION` 升号） |
 | `marketplace.json` | ZCode 根清单 / 官方市场格式 | `plugins/<plugin>/zcode/` | SemVer（随各插件 `VERSION` 升号） |
 | 本地 ZIP / 发布中心 | Qoder | `plugins/<plugin>/qoder/`（另产出 `<plugin>-<version>-qoder.zip`） | SemVer（随各插件 `VERSION` 升号；ZIP 每次构建重新生成） |
+| 官方包 / 投稿 ZIP | MiniMax Code | `plugins/<plugin>/minimax/`（另产出 `<plugin>-<version>-minimax.zip`） | 官方市场按 SemVer 更新；本地副本需重新复制 |
 | 子目录直装 | Antigravity / DSH | `plugins/<plugin>/antigravity/`、`dsh/` | Antigravity 重跑 `install` 覆盖升级；DSH 随 git ref / bundle 版本 |
 
 ---
@@ -121,7 +129,7 @@ tidalto-plugins/
 ├── .agents/plugins/marketplace.json   # Codex / Cursor / Copilot 市场清单
 ├── marketplace.json                   # ZCode 根市场清单
 ├── packages/                          # 唯一手写源（每个插件一个独立目录）
-│   ├── eng-system/                    # v0.3.5：7 技能 + 13 模板 + logos + 6 宿主适配
+│   ├── eng-system/                    # v0.3.6：7 技能 + 13 模板 + logos + 7 宿主适配
 │   │   ├── VERSION
 │   │   ├── CHANGELOG.md
 │   │   ├── README.md / README_EN.md
@@ -139,7 +147,7 @@ tidalto-plugins/
 │       ├── examples/
 │       └── adapters/
 ├── plugins/                           # 构建产物（入库，由 scripts/build.sh 生成，勿手改）
-│   ├── eng-system/{agent-plugins,antigravity,claude,qoder,zcode,dsh}/
+│   ├── eng-system/{agent-plugins,antigravity,claude,minimax,qoder,zcode,dsh}/
 │   └── brand-kit-maker/{agent-plugins,claude}/
 └── scripts/
     └── build.sh                       # 全量自检 + 多插件构建脚本

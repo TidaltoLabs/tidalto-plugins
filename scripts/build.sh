@@ -180,6 +180,105 @@ sys.exit(1 if bad else 0)
 PYEOF
   [[ $? -eq 0 ]] || fail=1
 
+  echo "== MiniMax Code 清单校验 =="
+  python3 -I - "$ROOT" <<'PYEOF'
+import json, sys, pathlib, re
+root = pathlib.Path(sys.argv[1])
+CATS = {"Office","Studio","Design & Sites","Code","Business","Sales","Productivity","Science & Healthcare","Education","Other"}
+NAME_RE = re.compile(r"^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$")
+SEG_RE = re.compile(r"^[A-Za-z0-9._-]+$")
+errors = []
+for pkg_dir in sorted((root/"packages").iterdir()):
+    if not pkg_dir.is_dir():
+        continue
+    mf = pkg_dir/"adapters"/"minimax"/".minimax-plugin"/"plugin.json"
+    if not mf.exists():
+        continue
+    rel = mf.relative_to(root)
+    ver = (pkg_dir/"VERSION").read_text().strip()
+    d = json.loads(mf.read_text(encoding="utf-8"))
+    def bad(msg):
+        errors.append(f"{rel}: {msg}")
+    for k in ["schemaVersion","name","version","description","author","icon","category","exampleQueries","apps","mcpServers","skills"]:
+        if k not in d:
+            bad(f"缺少必填字段 {k}")
+    if d.get("schemaVersion") != 1:
+        bad("schemaVersion 必须为 1")
+    if d.get("version") != ver:
+        bad(f"version={d.get('version')} != VERSION={ver}")
+    if not re.match(r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$", str(d.get("version",""))):
+        bad(f"version 不是 SemVer：{d.get('version')}")
+    if not str(d.get("description","")).strip():
+        bad("description 不能为空")
+    if not NAME_RE.match(str(d.get("name",""))):
+        bad("name 不符合 ^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$")
+    if d.get("name") != pkg_dir.name:
+        bad(f"name={d.get('name')} != 插件目录名 {pkg_dir.name}")
+    if not isinstance(d.get("author"), str) or not d["author"].strip():
+        bad("author 必须是非空字符串（官方规范不接受对象）")
+    if d.get("category") not in CATS:
+        bad(f"category={d.get('category')} 不在官方枚举内")
+    if "darkIcon" in d:
+        bad("官方投稿不接受 darkIcon")
+    if "hooks" in d:
+        bad("官方投稿不受理 hooks")
+    eq = d.get("exampleQueries")
+    if not isinstance(eq, list) or len(eq) > 3 or any((not isinstance(q, str)) or not q.strip() for q in eq):
+        bad("exampleQueries 必须是最多 3 条非空字符串")
+    for key in ("apps","mcpServers","skills"):
+        if not isinstance(d.get(key), list):
+            bad(f"{key} 必须是数组")
+    icon = str(d.get("icon",""))
+    if not re.match(r"^[A-Za-z0-9._/-]+\.(png|jpg|jpeg|webp)$", icon):
+        bad(f"icon 路径非法：{icon}")
+    else:
+        # 图标解析规则与构建块严格一致：
+        #   icon.png          → 由 logos/logo.png 映射到包根
+        #   <子目录>/<文件名> → stage_plugin 原样复制，包内路径不变
+        if icon == "icon.png":
+            if not (pkg_dir/"logos"/"logo.png").exists():
+                bad("icon 源文件不存在：logos/logo.png（构建时映射为包根 icon.png）")
+        else:
+            if icon.split("/")[0] not in ("skills","templates","logos","scripts","assets","examples"):
+                bad(f"icon 必须为包根 icon.png 或落在构建复制的子目录内：{icon}")
+            elif not (pkg_dir/icon).exists():
+                bad(f"icon 源文件不存在：{icon}")
+    skills = d.get("skills") or []
+    if not skills:
+        bad("skills 不能为空")
+    declared = set()
+    for s in skills:
+        p = str(s)
+        segs = p.split("/")
+        if len(segs) != 3 or segs[0] != "skills" or segs[2] != "SKILL.md":
+            bad(f"技能引用路径必须形如 skills/<name>/SKILL.md：{p}")
+            continue
+        if any(not SEG_RE.match(x) for x in segs):
+            bad(f"技能路径段不合法：{p}")
+        target = pkg_dir/p
+        if not target.exists():
+            bad(f"技能文件不存在：{p}")
+            continue
+        declared.add(p)
+        head = target.read_text(encoding="utf-8")[:600]
+        m = re.search(r"^name:\s*(\S+)", head, re.M)
+        if not m or m.group(1) != segs[1]:
+            bad(f"技能 frontmatter name 与目录名不一致：{p}")
+    for sk in sorted((pkg_dir/"skills").glob("*/SKILL.md")):
+        rp = sk.relative_to(pkg_dir).as_posix()
+        if rp not in declared:
+            bad(f"技能未被 manifest 引用：{rp}")
+    n_sh = len(list((pkg_dir/"skills").rglob("*.sh")))
+    if n_sh:
+        print(f"  [info] {pkg_dir.name}：MiniMax 包内 {n_sh} 个脚本统一降为 0644，技能正文用 bash 显式调用")
+if errors:
+    for e in errors:
+        print(f"  [fail] {e}")
+    sys.exit(1)
+print("  MiniMax 清单通过官方规范校验")
+PYEOF
+  [[ $? -eq 0 ]] || fail=1
+
   echo "== 陈旧产物 =="
   if [[ -d "$ROOT/dist" ]]; then
     red "  dist/ 已废弃（市场清单指向 plugins/），请删除"
@@ -273,6 +372,7 @@ PYEOF
 build() {
   rm -rf "$OUT"
   echo "== 构建 tidalto-plugins =="
+  local build_fail=0
 
   for pkg_dir in "$PKGS"/*/; do
     local pkg ver adapters
@@ -353,6 +453,57 @@ build() {
       fi
     fi
 
+    # MiniMax Code（官方 MiniMax Plugin 包 + 官方市场投稿 ZIP）
+    if [[ -f "$adapters/minimax/.minimax-plugin/plugin.json" ]]; then
+      local d="$OUT/$pkg/minimax"
+      local mm_manifest="$adapters/minimax/.minimax-plugin/plugin.json"
+      stage_plugin "$pkg_dir" "$d"
+      mkdir -p "$d/.minimax-plugin"
+      cp "$mm_manifest" "$d/.minimax-plugin/plugin.json"
+      inject_version "$d/.minimax-plugin/plugin.json" "$ver"
+      # 图标解析规则与 check 段严格一致：
+      #   icon.png          → 由 logos/logo.png 映射到包根
+      #   <子目录>/<文件名> → stage_plugin 已原样复制，包内路径不变
+      local mm_icon
+      mm_icon="$(python3 -I -c "import json,sys;print(json.load(open(sys.argv[1])).get('icon',''))" "$mm_manifest")"
+      if [[ "$mm_icon" == "icon.png" ]]; then
+        if [[ -f "$pkg_dir/logos/logo.png" ]]; then
+          cp "$pkg_dir/logos/logo.png" "$d/icon.png"
+        else
+          red "  $pkg：缺少 logos/logo.png，无法生成 MiniMax 包图标"
+          build_fail=1
+        fi
+      elif [[ -f "$d/$mm_icon" ]]; then
+        :
+      else
+        red "  $pkg：MiniMax 图标 $mm_icon 未进入产物"
+        build_fail=1
+      fi
+      # 官方规范不接受依赖可执行位的文件：包内带执行位的文件统一降为 0644，技能正文用显式解释器调用
+      find "$d" -type f -perm -u+x -exec chmod 0644 {} +
+      [[ -f "$adapters/minimax/README.md" ]] && cp "$adapters/minimax/README.md" "$d/SUBMISSION.md"
+      green "  plugins/$pkg/minimax/"
+      if command -v zip >/dev/null 2>&1; then
+        # ZIP 顶层必须直接是 .minimax-plugin/ 与组件目录，不能再套一层
+        local zip="$OUT/$pkg/$pkg-$ver-minimax.zip"
+        local entries=(.minimax-plugin README.md)
+        [[ -e "$d/icon.png" ]] && entries+=(icon.png)
+        for sub in skills templates logos scripts assets examples; do
+          [[ -e "$d/$sub" ]] && entries+=("$sub")
+        done
+        [[ -e "$d/README_CN.md" ]] && entries+=(README_CN.md)
+        [[ -e "$d/LICENSE" ]] && entries+=(LICENSE)
+        [[ -e "$d/SUBMISSION.md" ]] && entries+=(SUBMISSION.md)
+        ( cd "$d" && zip -qrX "$zip" "${entries[@]}" )
+        if (( $(wc -c < "$zip") > 64*1024*1024 )); then
+          yellow "    警告：$pkg-$ver-minimax.zip 超过官方 64MiB 上传上限"
+        fi
+        green "  plugins/$pkg/$pkg-$ver-minimax.zip"
+      else
+        yellow "  缺少 zip 命令，未生成 $pkg-$ver-minimax.zip"
+      fi
+    fi
+
     # DSH
     if [[ -d "$adapters/dsh/bundle" ]]; then
       local d="$OUT/$pkg/dsh"
@@ -371,6 +522,7 @@ build() {
   echo
   echo "产物："
   find "$OUT" -maxdepth 3 -mindepth 2 | sort | sed 's|^|  |'
+  return $build_fail
 }
 
 case "${1:-build}" in

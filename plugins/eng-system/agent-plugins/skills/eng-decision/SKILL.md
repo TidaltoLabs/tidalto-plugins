@@ -33,7 +33,7 @@ docs/decisions/D<N>-<slug>.md
 ```
 
 - `N` 顺序号**不补零**（`D2`、`D12`）；`slug` 短横线小写英文/拼音 ≤30 字符
-- 编号冲突时顺延，**禁止复用**（预检用 `eng-bootstrap` 技能目录下的 `scripts/number-inventory.sh`）
+- 编号冲突时顺延，**禁止复用**（预检用 `bash <eng-bootstrap 技能目录>/scripts/number-inventory.sh`）
 
 ### 两套编号要分清
 

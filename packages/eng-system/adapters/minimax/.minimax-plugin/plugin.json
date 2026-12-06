@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "name": "eng-system",
+  "displayName": "Engineering System",
+  "version": "0.3.6",
+  "description": "Seven engineering documentation skills that turn onboarding, skeleton setup, research, decision records, architecture specs, milestone planning and consistency audits into gated, verifiable process constraints for any long-lived project.",
+  "author": "TidaltoLabs",
+  "icon": "icon.png",
+  "category": "Productivity",
+  "exampleQueries": [
+    "Which stage is this project in, and which engineering skill should I use next?",
+    "Use eng-bootstrap to set up the engineering documentation skeleton for this repo",
+    "Run an eng-audit consistency review over the engineering docs in this repo"
+  ],
+  "apps": [],
+  "mcpServers": [],
+  "skills": [
+    "skills/eng-system/SKILL.md",
+    "skills/eng-bootstrap/SKILL.md",
+    "skills/eng-research/SKILL.md",
+    "skills/eng-decision/SKILL.md",
+    "skills/eng-architecture/SKILL.md",
+    "skills/eng-milestone/SKILL.md",
+    "skills/eng-audit/SKILL.md"
+  ]
+}

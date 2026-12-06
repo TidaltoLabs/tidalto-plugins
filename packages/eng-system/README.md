@@ -6,7 +6,7 @@
 
 **工程文档体系技能组 · 把流程固化成可判真伪的门禁**
 
-[![Version](https://img.shields.io/badge/version-v0.3.5-0EA5E9)](https://github.com/TidaltoLabs/tidalto-plugins/blob/main/packages/eng-system/VERSION)
+[![Version](https://img.shields.io/badge/version-v0.3.6-0EA5E9)](https://github.com/TidaltoLabs/tidalto-plugins/blob/main/packages/eng-system/VERSION)
 [![Agent Plugins](https://img.shields.io/badge/Agent_Plugins-1.0.0-334155)](https://agent-plugins.org/schemas/1.0.0/plugin.schema.json)
 [![Antigravity Plugin](https://img.shields.io/badge/Antigravity_Plugin-v1-334155)](https://antigravity.google/schemas/v1/plugin.json)
 [![Bundle](https://img.shields.io/badge/skills-7_%7C_templates_13-10B981)](#技能一览)
@@ -18,7 +18,7 @@
 
 ---
 
-一套可跨项目复用的**工程文档体系**技能组：7 个 Agent Skills，把「接手 / 骨架 / 调研 / 决策 / 架构 / 里程碑 / 审查」固化成带门禁的流程约束。内容只有一份，构建到 Claude Code、Codex CLI、ZCode、Cursor / Copilot、Antigravity、DSH、Qoder 等多类宿主。
+一套可跨项目复用的**工程文档体系**技能组：7 个 Agent Skills，把「接手 / 骨架 / 调研 / 决策 / 架构 / 里程碑 / 审查」固化成带门禁的流程约束。内容只有一份，构建到 Claude Code、Codex CLI、ZCode、Cursor / Copilot、Antigravity、DSH、Qoder、MiniMax Code 等多类宿主。
 
 > 它不是项目管理模板，而是**流程约束**——解决的是"文档写了但没人守"的问题。
 
@@ -91,13 +91,14 @@
 | **Codex CLI** | `.agents/plugins/marketplace.json` | `codex plugin marketplace add TidaltoLabs/tidalto-plugins` → `codex plugin add eng-system@tidalto-plugins` |
 | **ZCode** | `.claude-plugin/marketplace.json`（优先）与根 `marketplace.json` | 插件市场 → 添加 → 添加插件市场 → 填 `TidaltoLabs/tidalto-plugins`（**仅 UI 入口，无 CLI**） |
 | **Qoder** | 无（发布中心审核制，不读取 GitHub 市场清单） | 本地导入构建产出的 `plugins/eng-system/eng-system-<version>-qoder.zip`（顶层含 `.qoder-plugin/plugin.json`）；公开市场上架后可直接搜索 `eng-system` 安装 |
+| **MiniMax Code** | 无（官方市场经飞书投稿审核，不读取 GitHub 市场清单） | 本地安装：复制构建产物 `plugins/eng-system/minimax/` 到 `~/.minimax/plugins/eng-system/`（Desktop 自动重扫识别）；官方市场上架后可在插件市场搜索 `eng-system` 安装 |
 | **Cursor / Copilot** | 同 Codex（Agent Plugins 1.0） | 插件面板添加 `TidaltoLabs/tidalto-plugins` |
 | **Antigravity** | 暂未上架市场 | CLI 从 GitHub 子目录安装：`agy plugin install https://github.com/TidaltoLabs/tidalto-plugins/tree/main/plugins/eng-system/antigravity`（安装后 App / IDE 自动同步；也可复制 `plugins/eng-system/antigravity/` 到 `~/.gemini/config/plugins/eng-system/` 或业务项目 `.agents/plugins/eng-system/`） |
 | **DSH** | 暂未上架市场 | bundle 安装：`dsh plugin --profile web add "git+https://github.com/TidaltoLabs/tidalto-plugins.git#main&path:plugins/eng-system/dsh"`（或本地仓库路径）；零安装见 [adapters/dsh/README.md](adapters/dsh/README.md) |
 
-> 各清单指向对应宿主目录：Claude → `plugins/eng-system/claude/`，Codex/Cursor/Copilot → `plugins/eng-system/agent-plugins/`，ZCode → `plugins/eng-system/zcode/`，Qoder → `plugins/eng-system/qoder/`（另附 `<version>-qoder.zip`）；Antigravity 直接指向 `plugins/eng-system/antigravity/`（**不要传仓库根 URL**，否则 `agy` 会触发 `plugins/` 批量扫描）。
+> 各清单指向对应宿主目录：Claude → `plugins/eng-system/claude/`，Codex/Cursor/Copilot → `plugins/eng-system/agent-plugins/`，ZCode → `plugins/eng-system/zcode/`，Qoder → `plugins/eng-system/qoder/`（另附 `<version>-qoder.zip`），MiniMax Code → `plugins/eng-system/minimax/`（另附 `<version>-minimax.zip`）；Antigravity 直接指向 `plugins/eng-system/antigravity/`（**不要传仓库根 URL**，否则 `agy` 会触发 `plugins/` 批量扫描）。
 
-> **更新机制因宿主而异**：Claude Code / ZCode / Codex / DSH 均统一按 SemVer 版本号更新（随根 `VERSION` 升号），Qoder 本地 ZIP 安装需在新版本构建后重新导入；Antigravity 的 GitHub URL 安装为一次性 clone 落盘，不会自动检查远端更新，升级需重新执行一次 `agy plugin install`（覆盖安装，保留启用/禁用状态）；DSH 市场收录前用 git 安装请固定 commit 或分支。
+> **更新机制因宿主而异**：Claude Code / ZCode / Codex / DSH 均统一按 SemVer 版本号更新（随根 `VERSION` 升号），Qoder 本地 ZIP 安装需在新版本构建后重新导入，MiniMax Code 本地副本同理需重新复制（官方市场上架后随 SemVer 自动更新）；Antigravity 的 GitHub URL 安装为一次性 clone 落盘，不会自动检查远端更新，升级需重新执行一次 `agy plugin install`（覆盖安装，保留启用/禁用状态）；DSH 市场收录前用 git 安装请固定 commit 或分支。
 
 ### Qoder（本地 ZIP 导入 / 发布中心提审）
 
@@ -108,6 +109,18 @@ Qoder 公开市场采用**发布中心审核制**，不读取 GitHub 仓库的�
 3. **生效验证**：重启 Qoder（或先在插件列表确认版本），新开会话用触发语验证——如「这个项目该从哪看起」命中 `eng-system`，「帮我拆里程碑」命中 `eng-milestone`
 4. **升级**：新版本构建后重新导入同名 ZIP，新旧版本按版本目录并存并启用新版本
 5. **上架**：把同一份 ZIP 连同图标、展示信息与自测报告提交 Qoder 发布中心审核；通过后可直接在 Qoder 插件市场搜索 `eng-system` 安装
+
+### MiniMax Code（本地安装 / 官方市场投稿）
+
+MiniMax Code 的官方插件市场**不读取 GitHub 市场清单**，只能通过飞书投稿表单提交（ZIP 附件或公开 GitHub 仓库 + Plugin 子目录）；本地使用则走数据目录下的 `plugins` 源。
+
+1. **构建产物**：运行 `./scripts/build.sh` 后得到 `plugins/eng-system/minimax/`（官方包，根含 `.minimax-plugin/plugin.json` 与 `icon.png`）与 `plugins/eng-system/eng-system-<version>-minimax.zip`（投稿用，ZIP 顶层直接是 `.minimax-plugin/`）
+2. **本地安装**：把 `plugins/eng-system/minimax/` 的内容复制到 `~/.minimax/plugins/eng-system/`（profile 目录为 `~/.minimax-<profile>/plugins/eng-system/`）；Desktop 会自动重扫识别，无需手动刷新
+3. **生效验证**：新开会话用触发语验证——如「这个项目该从哪看起」命中 `eng-system`，「帮我拆里程碑」命中 `eng-milestone`；运行时技能名形如 `eng-system:eng-audit`
+4. **升级**：官方市场上架后随 SemVer 更新；本地副本需在新版本构建后重新覆盖复制
+5. **投稿上架**：把同一份 ZIP（或公开仓库的 `plugins/eng-system/minimax/` 子目录）提交到官方投稿表单，选区域 CN / US、启用端「桌面端」，填写展示名 `Engineering System`、分类 `Productivity` 与最多 3 条示例 query
+
+> 官方包规范化与投稿清单见 [adapters/minimax/README.md](adapters/minimax/README.md)；包内 `*.sh` 统一降为 0644，技能正文以 `bash <脚本路径>` 显式调用。
 
 ### 零安装（不装插件）
 
@@ -151,6 +164,7 @@ eng-system/
 │   ├── agent-plugins/plugin.json
 │   ├── antigravity/plugin.json
 │   ├── claude/.claude-plugin/plugin.json
+│   ├── minimax/.minimax-plugin/plugin.json
 │   ├── qoder/.qoder-plugin/plugin.json
 │   ├── zcode/.zcode-plugin/plugin.json
 │   └── dsh/             # DSH 适配：bundle 薄壳源 + 安装说明
@@ -161,7 +175,10 @@ eng-system/
 │   ├── antigravity/     # Google Antigravity（App / CLI / IDE）
 │   ├── claude/
 │   ├── zcode/
-│   ├── qoder/           # Qoder 插件根 + eng-system-<version>-qoder.zip（构建生成）
+│   ├── minimax/         # MiniMax Code 插件根（构建生成）
+│   ├── qoder/           # Qoder 插件根（构建生成）
+│   ├── eng-system-<version>-minimax.zip  # MiniMax 官方市场投稿 ZIP（与各宿主目录平级）
+│   ├── eng-system-<version>-qoder.zip    # Qoder 发布中心提审 ZIP（与各宿主目录平级）
 │   └── dsh/             # 可安装 DSH bundle（eng-system-dsh）+ 零安装载荷
 ├── .claude-plugin/marketplace.json    # Claude 市场清单
 ├── .agents/plugins/marketplace.json   # Codex 市场清单
@@ -196,4 +213,4 @@ eng-system/
 
 ---
 
-当前版本 **v0.3.5**（单一来源：[VERSION](VERSION)）· 变更历史见 [CHANGELOG.md](CHANGELOG.md) · License: MIT
+当前版本 **v0.3.6**（单一来源：[VERSION](VERSION)）· 变更历史见 [CHANGELOG.md](CHANGELOG.md) · License: MIT
