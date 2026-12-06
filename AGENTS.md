@@ -73,7 +73,9 @@ description: <清晰描述 + 适用场景 + 触发词 / 负向边界>
 
 新增或排查宿主适配时，先查这张表——**填错位置 = 客户端根本发现不了插件**，而不是包内容有问题。
 
-| 宿主 | 客户端在哪儿找插件包 | 本仓库对应产物 |
+> 下表「插件包清单位置」一列：**MiniMax Code 一行来自其客户端实现的实测**（读取路径与包根清单优先级均已核对）；其余各行是**本仓库适配层**的清单路径约定——对应宿主客户端的具体发现规则未在本仓库核实，此处只说明本仓库产物的自描述位置。
+
+| 宿主 | 插件包清单位置 | 本仓库对应产物 |
 |---|---|---|
 | MiniMax Code | 包根 `plugin.json`（Agent Plugins 1.0）/ `.minimax-plugin/plugin.json` / `.claude-plugin/plugin.json` / `.codex-plugin/plugin.json`；市场入口读仓库根 `.agents/plugins/marketplace.json` | `plugins/<plugin>/minimax/`、`agent-plugins/`、`claude/` |
 | Claude Code | 市场清单 `.claude-plugin/marketplace.json` → 产物 `.claude-plugin/plugin.json` | `plugins/<plugin>/claude/` |
