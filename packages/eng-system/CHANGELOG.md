@@ -19,7 +19,7 @@ updated: 2026-12-06
 
 - **MiniMax Code 适配（`adapters/minimax/.minimax-plugin/plugin.json` → `plugins/eng-system/minimax/`）**：官方 MiniMax Plugin 清单（`schemaVersion: 1`、`author` 为字符串、`category: Productivity`、`exampleQueries` 三条），7 个技能按 `skills/<name>/SKILL.md` 形式随包分发，`../../templates/` 相对引用在包内可解析；包根 `icon.png` 由 `logos/logo.png` 映射产出，二进制不重复维护
 - **官方市场投稿 ZIP**：`scripts/build.sh` 构建时自动产出 `plugins/eng-system/eng-system-<version>-minimax.zip`——ZIP 顶层直接为 `.minimax-plugin/` 与 `icon.png`、`skills/`、`templates/` 等组件目录（≤64MiB、无多余嵌套），同时用于官方市场投稿与本地安装
-- **构建期规范自检**：`scripts/build.sh check` 新增 MiniMax 清单校验——必填字段、官方分类枚举、`icon` 路径合法性、`skills` 引用完整性与技能 frontmatter 一致性、禁用 `darkIcon` 与 `hooks`
+- **构建期规范自检**：`scripts/build.sh check` 新增 MiniMax 清单校验——必填字段与非空描述、SemVer 版本号、官方分类枚举、`icon` 解析规则（与构建块严格一致）、`skills` 引用完整性与技能 frontmatter 一致性、禁用 `darkIcon` 与 `hooks`
 - **适配说明文档**：`adapters/minimax/README.md` 给出官方规范对照表、本地安装步骤与投稿自查清单（构建时随包产出为 `SUBMISSION.md`）
 
 ### 变更
