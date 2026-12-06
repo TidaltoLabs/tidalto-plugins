@@ -2,7 +2,7 @@
 title: tidalto-plugins 贡献者规约
 type: agents-guide
 status: active
-updated: 2026-11-26
+updated: 2026-12-06
 applies_to: 本仓库
 ---
 
@@ -67,6 +67,23 @@ description: <清晰描述 + 适用场景 + 触发词 / 负向边界>
 | 包内资源用相对路径（如 `../../templates/`） | 并在技能内注明「以技能目录上两级为插件根；宿主提供根路径变量时优先使用」 |
 | **按宿主能力声明适配** | 并非所有插件都要全宿主适配——如依赖宿主生图能力的插件只声明对应宿主的 `adapters/<host>/` 与市场条目，并在 README 明示适用范围与运行环境前提 |
 | 流程类技能的辅助脚本保持可选 | 通用流程技能（如 `eng-system`）在无脚本环境必须完整可用、正文含等价人工手法、脚本只用 POSIX 工具且无网络访问；明确声明为本地导出工具的插件（如 `brand-kit-maker`）须在 README 标明运行时前提 |
+| **宿主客户端的发现路径要单独核对** | 客户端「在哪里找插件包」各家不同，不能想当然。MiniMax Code 的「从 Git 仓库导入」把**仓库或子目录本身当作单个插件包**读取，包根必须命中 `plugin.json` / `.minimax-plugin/plugin.json` / `.claude-plugin/plugin.json` / `.codex-plugin/plugin.json` 之一；它的「添加插件市场」入口则读**仓库根**的 `.agents/plugins/marketplace.json` 或 `.claude-plugin/marketplace.json` |
+
+### 3.1 宿主发现路径速查
+
+新增或排查宿主适配时，先查这张表——**填错位置 = 客户端根本发现不了插件**，而不是包内容有问题。
+
+| 宿主 | 客户端在哪儿找插件包 | 本仓库对应产物 |
+|---|---|---|
+| MiniMax Code | 包根 `plugin.json`（Agent Plugins 1.0）/ `.minimax-plugin/plugin.json` / `.claude-plugin/plugin.json` / `.codex-plugin/plugin.json`；市场入口读仓库根 `.agents/plugins/marketplace.json` | `plugins/<plugin>/minimax/`、`agent-plugins/`、`claude/` |
+| Claude Code | 市场清单 `.claude-plugin/marketplace.json` → 产物 `.claude-plugin/plugin.json` | `plugins/<plugin>/claude/` |
+| Codex / Cursor / Copilot | `.agents/plugins/marketplace.json` → 产物根 `plugin.json` | `plugins/<plugin>/agent-plugins/` |
+| ZCode | `.claude-plugin/marketplace.json`（优先）或根 `marketplace.json` → `.zcode-plugin/plugin.json` | `plugins/<plugin>/zcode/` |
+| Qoder | 发布中心审核制，`.qoder-plugin/plugin.json` | `plugins/<plugin>/qoder/` |
+| Antigravity | 产物根 `plugin.json`（Antigravity schema） | `plugins/<plugin>/antigravity/` |
+| DSH | bundle `package.json` | `plugins/<plugin>/dsh/` |
+
+**判据**：本仓库根目录是**多插件市场清单**、不是插件包，因此任何「填仓库地址」的客户端入口都不能直接指向仓库根——只能指向 `plugins/<plugin>/<host>/` 产物目录。
 
 ---
 
@@ -92,4 +109,5 @@ description: <清晰描述 + 适用场景 + 触发词 / 负向边界>
 [ ] 每个插件的 VERSION、各 adapter plugin.json 与根市场清单版本一致
 [ ] 运行 ./scripts/build.sh 全量通过（含 agy plugin validate --strict）
 [ ] 根 README.md / README_EN.md 插件目录与实际 packages/ 一致
+[ ] 新增/排查宿主适配时，已核对该宿主客户端的发现路径（§3.1），并在 README 写明可用的安装地址
 ```
