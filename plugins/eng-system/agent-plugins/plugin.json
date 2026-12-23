@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "eng-system",
-  "version": "0.3.6",
-  "description": "工程文档体系技能组：总入口路由、骨架引导、调研协议、决策记录、架构规格、里程碑规划与验收、一致性审查。适用于任何需要长期维护文档的项目。",
+  "version": "1.0.0",
+  "description": "闭环工程体系技能组（8 个技能）：总控并发托管、冷热骨架引导、四档调研、ADR 决策与止损、架构约束规格、设定点里程碑、可机验负反馈 Eval、静态一致性自愈审计。",
   "author": {
     "name": "TidaltoLabs"
   },
@@ -11,6 +11,8 @@
   "keywords": [
     "engineering",
     "workflow",
+    "closed-loop",
+    "eval",
     "documentation",
     "milestone",
     "research",
@@ -21,7 +23,7 @@
     "com.openai": {
       "interface": {
         "displayName": "Engineering System",
-        "shortDescription": "七个工程文档体系技能",
+        "shortDescription": "八个闭环工程与机验 Eval 技能",
         "category": "Productivity",
         "brandColor": "#0EA5E9",
         "logo": "./logos/logo.png",

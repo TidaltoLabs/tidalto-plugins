@@ -4,12 +4,12 @@
 
 # eng-system
 
-**工程文档体系技能组 · 把流程固化成可判真伪的门禁**
+**闭环工程体系技能组 · 确定性规格 × 可机验负反馈 × 异步并发托管**
 
-[![Version](https://img.shields.io/badge/version-v0.3.6-0EA5E9)](https://github.com/TidaltoLabs/tidalto-plugins/blob/main/packages/eng-system/VERSION)
+[![Version](https://img.shields.io/badge/version-v1.0.0-0EA5E9)](https://github.com/TidaltoLabs/tidalto-plugins/blob/main/packages/eng-system/VERSION)
 [![Agent Plugins](https://img.shields.io/badge/Agent_Plugins-1.0.0-334155)](https://agent-plugins.org/schemas/1.0.0/plugin.schema.json)
 [![Antigravity Plugin](https://img.shields.io/badge/Antigravity_Plugin-v1-334155)](https://antigravity.google/schemas/v1/plugin.json)
-[![Bundle](https://img.shields.io/badge/skills-7_%7C_templates_13-10B981)](#技能一览)
+[![Bundle](https://img.shields.io/badge/skills-8_%7C_templates_14-10B981)](#技能一览)
 [![License: MIT](https://img.shields.io/badge/license-MIT-64748B)](LICENSE)
 
 简体中文 · [English](README_EN.md) &nbsp;|&nbsp; [安装](#安装) · [技能一览](#技能一览) · [怎么用](#怎么用) · [变更记录](https://github.com/TidaltoLabs/tidalto-plugins/blob/main/packages/eng-system/CHANGELOG.md)
@@ -18,39 +18,39 @@
 
 ---
 
-一套可跨项目复用的**工程文档体系**技能组：7 个 Agent Skills，把「接手 / 骨架 / 调研 / 决策 / 架构 / 里程碑 / 审查」固化成带门禁的流程约束。内容只有一份，构建到 Claude Code、Codex CLI、ZCode、Cursor / Copilot、Antigravity、DSH、Qoder、MiniMax Code 等多类宿主。
+一套面向 AI Agent 时代的可复用**闭环工程体系**技能组：8 个 Agent Skills，将「确定性规格底座（骨架 / 调研 / 决策 / 架构 / 设定点里程碑）」与「双传感器负反馈层（可机验 `eng-eval` + 静态自愈 `eng-audit`）」及「并发异步托管协议（`eng-system`）」结合成可自主收敛的工程闭环。内容只有一份，构建到 Claude Code、Codex CLI、ZCode、Cursor / Copilot、Antigravity、DSH、Qoder、MiniMax Code 等多类宿主。
 
-> 它不是项目管理模板，而是**流程约束**——解决的是"文档写了但没人守"的问题。
+> 它不是重型瀑布文档模板，而是**闭环控制系统约束**——人类定义设定点与熔断边界，Agent 依靠机验 Eval 负反馈自主收敛至终态一致。
 
 ---
 
 ## 为什么需要它
 
-项目文档通常死于三件事：
+AI 时代的工程项目通常死于四件事：
 
-1. **没有门禁**——「调研做完再开工」只是口号，实际是边写边改
-2. **结论会漂**——同一件事在多份文档里有多种说法，没人知道哪个是最新
-3. **历史会丢**——决策只存在对话里，上下文一压缩就没了
+1. **没有真实验证传感器**——只看行覆盖率或主观宣称「已通过」，Agent 用 Mock 刷绿测试，真实链路照样崩溃
+2. **开环微操或并发冲突**——要么靠人肉步步审批卡死吞吐，要么多 Agent 并发抢写 `ROADMAP` 与全局编号导致高冲突
+3. **结论漂移与上下文膨胀**——同一件事多处打架，或 `AGENTS.md` / `ROADMAP.md` 无限膨胀毒化每次会话前缀
+4. **历史与止损失明**——决策只存在对话里，没有放弃代价与止损条件（Kill Criteria），项目在低价值方向上无限死磕
 
-模板救不了这三件事：模板只回答「文档长什么样」，不回答「什么时候必须写、写得不合格会怎样」。这套技能的做法是把流程固化成**可判真伪的判据**——每个技能都定义「什么算合格」「什么不能通过」，并配套反模式表与可勾选的自检清单。
-
-7 个技能正对着这三个死法：「历史会丢」由 `eng-decision` 的留痕与 superseded 机制、`eng-research` 的多轮修订留痕来治；「结论会漂」由 `eng-architecture` 的约束固化与校准节、`eng-audit` 的全库校对来治；「没有门禁」由 `eng-bootstrap` 的验收门禁、`eng-milestone` 的开工/通过判据来治。`eng-system` 总入口负责判断当前该用哪个。
+8 个技能正面对应这四个死法：「无传感器」由 `eng-eval` 的 L1–L4 真实度分级、独立 Verifier 与 4 条熔断器来治；「并发与开环」由 `eng-system` 的 Worktree/Shard 写权隔离与单点整合收口来治；「漂移与膨胀」由 `eng-architecture` 约束表、`eng-bootstrap` 冷热归档与 `eng-audit` 机械自愈来治；「历史与止损」由 `eng-decision`（含 Kill Criteria）与 `eng-research` 四档取证及推翻回写来治。
 
 ---
 
 ## 技能一览
 
-| 技能 | 解决什么 | 核心产物 |
+| 技能 | 解决什么 | 核心产物 / 机制 |
 |---|---|---|
-| `eng-system` | **总入口**：接手导览、阶段判断、轻量分档、执行闭环、发版、交接 | 路由（不产出文档） |
-| `eng-bootstrap` | 建骨架（三种入口：冷启动 / 调研先行 / 补建迁移） | 五个顶层文件 + docs 五目录 |
-| `eng-research` | 调研怎么写才算合格（而非资料汇编） | 四档标注 + 五类谬误 + **推翻回写清单** |
-| `eng-decision` | 决策怎么记、何时独立成文、推翻后怎么留痕 | 六段结构 + superseded 机制 |
-| `eng-architecture` | 把结论固化成可被引用的约束与接口 | 约束表（客观/工程）+ 校准节 |
-| `eng-milestone` | 里程碑怎么切、什么算能开工、什么算通过 | 九段结构 + **阶段分档门禁** |
-| `eng-audit` | 文档变多后的一致性校对 | 机械五项 + 逻辑四项 + **审查/修复两阶段** |
+| `eng-system` | **总控与托管编排**：路由、探索期轻量锁、并发 Shard 写权、冷热归档、熔断升级与单点发版 | 总控协议与发版/交接（不产长文档） |
+| `eng-bootstrap` | 建骨架（冷启动 / 调研先行 / 补建迁移），控热文档体积上限 | 精简顶层热骨架（`AGENTS` ≤200 行）+ `docs/archive/` |
+| `eng-research` | 事实取证（而非资料汇编），并将 `[待确认]` 对接 Eval 探针 | 四档标注 + 五类谬误 + **推翻 fan-out 回写清单** |
+| `eng-decision` | 高代价取舍留痕、业务/技术止损线与推翻取代 | ADR 六段（含 **Kill Criteria**）+ `superseded` |
+| `eng-architecture` | 固化客观/工程约束 `C<N>` 与契约，对接 Eval 回归守卫 | 约束表（客观/工程 + 机验守卫）+ 追加校准节 |
+| `eng-milestone` | 切分可机验、可并发的设定点与独占写权边界 | 七段设定点结构 + 并发 Shard + 内嵌 Eval 契约 |
+| `eng-eval` | **可机验负反馈传感器**：反 Mock 自嗨、独立验真、防退化与熔断 | L1–L4 真实度分级 + Generator ≠ Verifier + `eval-gate.sh` |
+| `eng-audit` | 静态一致性与热文档体积审计 | **机械六项自愈闭环** + 逻辑四项两阶段人工裁决 |
 
-每个技能的正文遵循同一套写法：一句话说明解决什么问题、可判真伪的判据、反模式表（错法 + 后果 + 正确做法）、可勾选的自检清单。部分技能附**可选机械化脚本**（bash + POSIX 工具、无网络；正文含等价人工手法，无脚本环境技能完整可用）。写作与贡献规约见 [AGENTS.md](AGENTS.md)。
+每个技能遵循同一写作纪律：一句话定位、可判真伪的判据、反模式表与自检清单；附带 4 个**可选机械脚本**（`eval-gate.sh` / `mechanical-check.sh` / `number-inventory.sh` / `keyword-residue.sh`，POSIX bash、零网络依赖，正文均含等价手工手法）。写作与贡献规约见仓库根 [AGENTS.md](../../AGENTS.md)。
 
 ---
 
@@ -60,18 +60,19 @@
 
 | 路径 | 适用 | 顺序 |
 |---|---|---|
-| **骨架先行** | 范围清楚、技术栈确定 | `bootstrap` → `milestone` → `research` → `audit` |
-| **调研先行** | 范围不确定 / 可行性未知 | 最小目录 → `research` ×N → `decision` → `architecture` → `bootstrap`（定稿）→ `milestone` |
+| **骨架先行** | 范围清楚、技术栈确定 | `bootstrap` → `milestone` → `eval` 闭环 → `audit` |
+| **调研先行** | 范围不确定 / 可行性未知 | 最小目录 → `research` ×N → `decision` → `architecture` → `bootstrap`（定稿）→ `milestone` → `eval` |
 
 判据：**答不上「明确不做什么」和「技术栈约束」时，走调研先行。**
 
-### 轻量分档（不要对小事用重流程）
+### 探索期轻量锁与规模分档（反过度工程）
 
-| 规模 | 必做 | 可跳过 |
+| 阶段 / 规模 | 必做 | 禁止 / 可跳过 |
 |---|---|---|
-| 一次性脚本 / 单文件 | `decision` 记一行 + 调研带标注 | 骨架、里程碑、audit |
-| 小工具（≤3 里程碑） | 简化骨架 + 里程碑九段（数据模型/故障注入可标 N/A） | audit 冻结、架构规格 |
-| 完整体系（≥4 里程碑 / 长期维护） | 全部 7 个技能 | — |
+| **探索验证期（尚无外部用户/商业闭环）** | 最小目标 + 1–3 条真实 `eng-eval` + 止损条件 | ❌ **锁定轻量档**：禁止提前拆多仓与铺开全套重体系 |
+| 一次性脚本 / 单文件 | 一行决策 + 1 条真实运行验证命令 | 骨架、里程碑、audit |
+| 小工具（≤3 里程碑） | 精简骨架 + `M<NN>` 设定点与 Eval 契约 | 独立架构规格（单模块时）、audit 冻结 |
+| 长期维护 / 多 Agent 并发体系 | 完整 8 个技能（按需触发） | — |
 
 ### 每个技能都可以单独触发
 
@@ -98,7 +99,7 @@
 
 > 各清单指向对应宿主目录：Claude → `plugins/eng-system/claude/`，Codex/Cursor/Copilot → `plugins/eng-system/agent-plugins/`，ZCode → `plugins/eng-system/zcode/`，Qoder → `plugins/eng-system/qoder/`（另附 `<version>-qoder.zip`），MiniMax Code → `plugins/eng-system/minimax/`（另附 `<version>-minimax.zip`）；Antigravity 直接指向 `plugins/eng-system/antigravity/`（**不要传仓库根 URL**，否则 `agy` 会触发 `plugins/` 批量扫描）。
 
-> **更新机制因宿主而异**：Claude Code / ZCode / Codex / DSH 均统一按 SemVer 版本号更新（随根 `VERSION` 升号），Qoder 本地 ZIP 安装需在新版本构建后重新导入，MiniMax Code 本地副本同理需重新复制（官方市场上架后随 SemVer 自动更新）；Antigravity 的 GitHub URL 安装为一次性 clone 落盘，不会自动检查远端更新，升级需重新执行一次 `agy plugin install`（覆盖安装，保留启用/禁用状态）；DSH 市场收录前用 git 安装请固定 commit 或分支。
+> **更新机制因宿主而异**：Claude Code / ZCode / Codex / DSH 均统一按 SemVer 版本号更新（随 `packages/eng-system/VERSION` 升号），Qoder 本地 ZIP 安装需在新版本构建后重新导入，MiniMax Code 本地副本同理需重新复制（官方市场上架后随 SemVer 自动更新）；Antigravity 的 GitHub URL 安装为一次性 clone 落盘，不会自动检查远端更新，升级需重新执行一次 `agy plugin install`（覆盖安装，保留启用/禁用状态）；DSH 市场收录前用 git 安装请固定 commit 或分支。
 
 ### Qoder（本地 ZIP 导入 / 发布中心提审）
 
@@ -141,70 +142,52 @@ MiniMax Code 客户端有三种接入方式，**填的位置不同、客户端�
 
 ### 零安装（不装插件）
 
-适合只想用技能、不想装插件的场景：
+适合只想用技能、不想装插件的场景（在 `tidalto-plugins` 仓库根执行）：
 
 ```bash
 # 技能
 mkdir -p ~/.agents/skills
-cp -R plugins/dsh/skills/* ~/.agents/skills/
+cp -R plugins/eng-system/dsh/skills/* ~/.agents/skills/
 
 # 模板必须放到技能目录的上两级，否则 ../../templates 解析失败
 mkdir -p ~/.agents/templates
-cp -R templates/* ~/.agents/templates/
+cp -R packages/eng-system/templates/* ~/.agents/templates/
 ```
 
 > 同一份 `~/.agents/skills/` 会被 **Codex / Cursor / Copilot / Gemini CLI / DSH** 读取。
 
 ---
 
-## 仓库结构
+## 目录结构（多插件仓内）
 
-```
-eng-system/
-├── README.md
-├── README_EN.md         # 英文版 README（产物双语源之一）
-├── AGENTS.md            # 贡献者规约
-├── CHANGELOG.md
-├── LICENSE              # MIT
-├── VERSION              # 版本号单一来源
-├── skills/              # 唯一手写内容源（Agent Skills 格式，7 个技能 + 可选机械脚本）
-│   ├── eng-system/SKILL.md        # 总入口：路由 / 接手 / 执行 / 发版 / 交接
-│   ├── eng-bootstrap/SKILL.md
-│   ├── eng-research/SKILL.md
-│   ├── eng-decision/SKILL.md
-│   ├── eng-architecture/SKILL.md
-│   ├── eng-milestone/SKILL.md
-│   └── eng-audit/SKILL.md
-├── templates/           # 13 份脚手架模板（含 architecture / review / gitignore / 三份目录索引）
-├── logos/               # 项目与插件图标素材（logo.svg + 512/256/128 透明底 PNG，供 README 与各宿主清单复用）
-├── adapters/            # 各平台清单与适配（只放清单与适配层，不放内容）
-│   ├── agent-plugins/plugin.json
-│   ├── antigravity/plugin.json
-│   ├── claude/.claude-plugin/plugin.json
-│   ├── minimax/.minimax-plugin/plugin.json
-│   ├── qoder/.qoder-plugin/plugin.json
-│   ├── zcode/.zcode-plugin/plugin.json
-│   └── dsh/             # DSH 适配：bundle 薄壳源 + 安装说明
-│       ├── bundle/      # package.json + cordis.patch.yml + index.js（provider）
-│       └── README.md
-├── plugins/             # 构建产物（入库，供市场清单指向）
-│   ├── agent-plugins/   # Codex / Cursor / Copilot
-│   ├── antigravity/     # Google Antigravity（App / CLI / IDE）
-│   ├── claude/
-│   ├── zcode/
-│   ├── minimax/         # MiniMax Code 插件根（构建生成）
-│   ├── qoder/           # Qoder 插件根（构建生成）
-│   ├── eng-system-<version>-minimax.zip  # MiniMax 官方市场投稿 ZIP（与各宿主目录平级）
-│   ├── eng-system-<version>-qoder.zip    # Qoder 发布中心提审 ZIP（与各宿主目录平级）
-│   └── dsh/             # 可安装 DSH bundle（eng-system-dsh）+ 零安装载荷
-├── .claude-plugin/marketplace.json    # Claude 市场清单
-├── .agents/plugins/marketplace.json   # Codex 市场清单
-└── scripts/build.sh     # 生成 plugins/ + 自检
+```text
+tidalto-plugins/
+├── packages/eng-system/         # 唯一手写源
+│   ├── README.md / README_EN.md
+│   ├── CHANGELOG.md
+│   ├── VERSION                  # 版本号单一来源（v1.0.0）
+│   ├── skills/                  # 8 个技能 + 4 个可选机械脚本
+│   │   ├── eng-system/SKILL.md
+│   │   ├── eng-bootstrap/       # + scripts/number-inventory.sh
+│   │   ├── eng-research/        # + scripts/keyword-residue.sh
+│   │   ├── eng-decision/SKILL.md
+│   │   ├── eng-architecture/SKILL.md
+│   │   ├── eng-milestone/SKILL.md
+│   │   ├── eng-eval/            # + scripts/eval-gate.sh
+│   │   └── eng-audit/           # + scripts/mechanical-check.sh
+│   ├── templates/               # 14 份脚手架模板（含 eval-spec.md.tpl）
+│   ├── logos/                   # logo.svg + 512/256/128 PNG
+│   └── adapters/                # 7 个宿主的清单与薄适配壳
+├── plugins/eng-system/          # 构建产物（由 scripts/build.sh 生成，勿手改）
+│   ├── {agent-plugins,antigravity,claude,dsh,minimax,qoder,zcode}/
+│   ├── eng-system-<version>-minimax.zip
+│   └── eng-system-<version>-qoder.zip
+└── scripts/build.sh             # 全量自检 + 构建脚本
 ```
 
-**设计原则：内容只有一份（`skills/` + `templates/`），适配层只放清单。**
+**设计原则：内容只有一份（`packages/eng-system/skills/` + `templates/`），适配层只放清单。**
 
-`plugins/` 下每个宿主一个完整插件根，而不是共用一份。原因：若同一目录同时存在根 `plugin.json` 与 `.claude-plugin/plugin.json`，Codex/Copilot 会把根清单当 Agent Plugins 解释，忽略 Claude 专属组件。内容仍然只有一份——`plugins/` 全部由 `scripts/build.sh` 从 `skills/` + `templates/` 生成，产物 README 顶部带「生成物勿手改」横幅。
+`plugins/eng-system/` 下每个宿主一个完整插件根，而不是共用一份。原因：若同一目录同时存在根 `plugin.json` 与 `.claude-plugin/plugin.json`，Codex/Copilot 会把根清单当 Agent Plugins 解释，忽略 Claude 专属组件。内容仍然只有一份——产物全部由 `scripts/build.sh` 生成，且产物 README 顶部带「生成物勿手改」横幅。
 
 ---
 
@@ -213,21 +196,19 @@ eng-system/
 | 取舍 | 原因 |
 |---|---|
 | 模板外置而非内联 | 模板体积大、会随项目演进；外置便于单点修改。代价：依赖相对路径可解析 |
-| 七个技能而非一个大技能 | 触发场景差异大；合并会导致 description 模糊、自动触发失准 |
-| 不绑定具体语言/框架 | 这套约束与语言无关，绑定会限制复用 |
-| 不含具体项目的结论文档 | 那是项目专属资产，不属于体系 |
-| 覆盖率只在 AGENTS 写数字 | 数字分散多处必然漂移；其余文档一律写「以 AGENTS 为准」 |
-| 审查与修复分两个阶段 | 边审边改会引入新矛盾，且无法区分原问题与新问题 |
+| 独立 `eng-eval`（共 8 技能） | 动态真实验证与里程碑规划、静态文档审计触发正交，可独立复用；双载体挂载（常规内嵌 `M<NN>`、长期套件落 `evals/`）避免多余文档目录 |
+| 覆盖率降级、以 L2+ Eval 为主门禁 | 行覆盖率极易被 Mock 刷绿；真实依赖集成与故障注入才是可靠负反馈传感器 |
+| 机械审计自愈、逻辑审计两阶段 | 机械错误有确定正解，自动闭环降摩擦；逻辑矛盾须人类拍板保追溯 |
+| 并行 Worker 禁写中心索引 | 防止多 Worktree 抢写 `ROADMAP` / `CHANGELOG` 与自增号；统一由单点整合落号 |
+| 热文档体积软上限 + 冷归档 | 避免顶层文件无限膨胀毒化 Agent 会话上下文前缀 |
 | 一套内容、多份清单 | 技能层是通用标准，市场清单层各家方言，无法合并 |
 
 ---
 
 ## 这套体系从哪来
 
-提炼自一个真实项目从零到"可开工"的全过程：9 轮调研、3 份架构规格、7 个里程碑、2 份决策记录、一次全库校对（发现 6 个阻断级 + 19 个建议级问题）。
-
-技能里那些"反模式"和"实际踩过的坑"，都是真踩过的，不是想象中的。
+从真实长期工程与多 Harness 实战迭代而来：v0.1–v0.3 完成了静态确定性文档与多宿主打包沉淀；v1.0.0 依据闭环控制论与 Agentic 并发工程实操彻底升级，补齐机验 Eval 负反馈、独立 Verifier、并发 Shard 托管与冷热上下文治理。
 
 ---
 
-当前版本 **v0.3.6**（单一来源：[VERSION](VERSION)）· 变更历史见 [CHANGELOG.md](CHANGELOG.md) · License: MIT
+当前版本 **v1.0.0**（单一来源：[VERSION](VERSION)）· 变更历史与迁移指南见 [CHANGELOG.md](CHANGELOG.md) · License: MIT

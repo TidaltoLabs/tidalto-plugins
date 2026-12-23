@@ -1,14 +1,16 @@
 {
   "name": "eng-system",
   "displayName": "Engineering System",
-  "version": "0.3.6",
-  "description": "Seven engineering documentation skills: entry routing, bootstrap, research protocol, decision records, architecture specs, milestone planning & acceptance, and consistency audit. Works in any project that needs long-term maintained docs.",
-  "descriptionZh": "工程文档体系技能组：总入口路由、骨架引导、调研协议、决策记录、架构规格、里程碑规划与验收、一致性审查。适用于任何需要长期维护文档的项目。",
+  "version": "1.0.0",
+  "description": "Eight closed-loop engineering skills: orchestrated routing, skeleton & hot/cold archiving, graded research, ADRs with kill criteria, architecture specs, milestone setpoints, machine-verifiable Eval feedback, and consistency audits.",
+  "descriptionZh": "闭环工程体系技能组（8 个技能）：总控并发托管、骨架与冷热归档、四档调研、ADR 与止损决策、架构约束、设定点里程碑、可机验负反馈 Eval、静态一致性自愈审计。",
   "author": {
     "name": "TidaltoLabs"
   },
   "keywords": [
     "engineering",
+    "closed-loop",
+    "eval",
     "documentation",
     "workflow",
     "milestone",

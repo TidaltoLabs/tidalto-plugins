@@ -32,26 +32,31 @@ related:
 | 了解项目规则（**必读**） | [[AGENTS]] |
 | 看当前进度与版本号 | [[ROADMAP]] |
 | 看变更历史 | [[CHANGELOG]] |
-| 理解系统设计 | `docs/architecture/` |
-| 看某个里程碑要做什么 | `docs/milestones/` |
+| 理解系统设计与约束 | `docs/architecture/` |
+| 看活跃里程碑设定点与 Eval | `docs/milestones/` |
+| 跑跨里程碑回归套件（按需） | `evals/` |
 | 查调研依据 | `docs/research/` |
-| 查某个决定为什么这么定 | `docs/decisions/` |
+| 查高代价取舍与止损条件 | `docs/decisions/` |
+| 查一致性审查与冻结基线 | `docs/reviews/` |
 
 ---
 
 ## 目录结构
 
-```
+```text
 <PROJECT>/
 ├── README.md
-├── AGENTS.md
-├── ROADMAP.md
-├── CHANGELOG.md
+├── AGENTS.md            # 热规约（≤200 行）
+├── ROADMAP.md           # 热路线图
+├── CHANGELOG.md         # 热变更记录
+├── evals/               # 可选：跨里程碑复用 Eval 套件（E<N>-slug）
 ├── docs/
-│   ├── architecture/
-│   ├── research/
-│   ├── milestones/
-│   └── decisions/
+│   ├── architecture/    # A<N>-slug
+│   ├── research/        # NN-slug
+│   ├── milestones/      # M<NN>-slug
+│   ├── decisions/       # D<N>-slug
+│   ├── reviews/         # R<N>-slug
+│   └── archive/         # 冷归档
 └── _refs/               # 外部参考源码快照（gitignore）
 ```
 
@@ -72,4 +77,4 @@ related:
 
 <当前在做哪个里程碑；或「调研阶段已完成，进入里程碑开发」。>
 
-> 开工前请确认：当前里程碑的**前置调研已落盘**（见 [[AGENTS]] §四）。这是硬门禁。
+> 开工前请对齐当前里程碑的**设定点、并发写权 Shard 与机验 Eval 契约**（见 [[AGENTS]] §二、§五）；收口须由独立 Verifier 实测绿灯后经单点整合合入。

@@ -1,7 +1,7 @@
 /**
  * eng-system 的 DeepSeek Harness bundle。
  *
- * 把包内 `skills/` 下的七个工程体系技能注册为一个 bundled skill provider：
+ * 把包内 `skills/` 下的八个闭环工程体系技能注册为一个 bundled skill provider：
  * 技能清单在运行时从各 SKILL.md 的 frontmatter 解析而来（name / description），
  * 代码里不硬编码技能清单——内容仍只有一份。
  *

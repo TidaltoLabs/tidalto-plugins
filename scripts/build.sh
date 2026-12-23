@@ -89,7 +89,7 @@ check() {
 
     # eng-system 专属模板清单检查
     if [[ "$pkg" == "eng-system" ]]; then
-      for t in AGENTS.md.tpl ROADMAP.md.tpl CHANGELOG.md.tpl README.md.tpl milestone.md.tpl research.md.tpl decision.md.tpl architecture.md.tpl review.md.tpl gitignore.tpl research-index.md.tpl milestones-index.md.tpl architecture-index.md.tpl; do
+      for t in AGENTS.md.tpl ROADMAP.md.tpl CHANGELOG.md.tpl README.md.tpl milestone.md.tpl research.md.tpl decision.md.tpl architecture.md.tpl eval-spec.md.tpl review.md.tpl gitignore.tpl research-index.md.tpl milestones-index.md.tpl architecture-index.md.tpl; do
         [[ -f "$pkg_dir/templates/$t" ]] || { red "    缺少 templates/$t"; fail=1; }
       done
     fi

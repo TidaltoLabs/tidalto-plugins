@@ -26,7 +26,7 @@ dsh plugin --profile web list                 # 应看到 eng-system-dsh
 dsh --profile web --dump-config               # 组合树应包含 eng-system 插件条目
 ```
 
-> 版本策略与官方一致：bundle 版本号跟随仓库根 `VERSION`，内容变化必须升 SemVer，
+> 版本策略与官方一致：bundle 版本号跟随 `packages/eng-system/VERSION`，内容变化必须升 SemVer，
 > 已发布版本不可复用（市场按精确版本 + commit SHA 锁定安装）。
 
 ## 方式二：零安装（不装插件）
@@ -43,16 +43,16 @@ dsh --profile web --dump-config               # 组合树应包含 eng-system �
 ```bash
 # 用户级（所有项目可用）
 mkdir -p ~/.agents/skills
-cp -R plugins/dsh/skills/* ~/.agents/skills/
+cp -R plugins/eng-system/dsh/skills/* ~/.agents/skills/
 
 # 模板必须放到技能目录的上两级，否则 ../../templates 解析失败
 mkdir -p ~/.agents/templates
-cp -R plugins/dsh/templates/* ~/.agents/templates/
+cp -R plugins/eng-system/dsh/templates/* ~/.agents/templates/
 
 # 或项目级
 mkdir -p .agents/skills .agents/templates
-cp -R plugins/dsh/skills/* .agents/skills/
-cp -R plugins/dsh/templates/* .agents/templates/
+cp -R plugins/eng-system/dsh/skills/* .agents/skills/
+cp -R plugins/eng-system/dsh/templates/* .agents/templates/
 ```
 
 > 同一份 `~/.agents/skills/` 同时被 **Codex / Cursor / Copilot / Gemini CLI / DSH** 读取。

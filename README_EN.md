@@ -25,7 +25,7 @@ This repository is the official **TidaltoLabs** Agent Plugin Marketplace (evolve
 
 | Plugin | Version | Summary | Skills | Claude Code | Codex / Cursor / Copilot | Antigravity | ZCode | DSH | Qoder | MiniMax Code | Docs |
 |---|---:|---|---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|---|
-| **[eng-system](packages/eng-system/README_EN.md)** | `0.3.6` | Engineering documentation skill suite: onboarding, skeleton bootstrap, research protocol, ADRs, architecture specs, milestones & acceptance, consistency audits | 7 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | [EN](packages/eng-system/README_EN.md) · [中文](packages/eng-system/README.md) |
+| **[eng-system](packages/eng-system/README_EN.md)** | `1.0.0` | Closed-loop engineering skill suite: orchestrated concurrent routing, hot/cold skeleton bootstrap, graded research, ADRs with kill criteria, architecture specs, milestone setpoints, machine-verifiable Eval feedback, and consistency audits | 8 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | [EN](packages/eng-system/README_EN.md) · [中文](packages/eng-system/README.md) |
 | **[brand-kit-maker](packages/brand-kit-maker/README_EN.md)** | `0.1.2` | Interactive brand discovery & sign-off workflow for logo, palette, copy, and typography, with PowerShell brand-kit export | 1 | ✅ | ✅ | — | — | — | — | — | [EN](packages/brand-kit-maker/README_EN.md) · [中文](packages/brand-kit-maker/README.md) |
 
 > **Why is `brand-kit-maker` currently scoped to Claude Code & Codex?**
@@ -132,7 +132,7 @@ tidalto-plugins/
 ├── .agents/plugins/marketplace.json   # Codex / Cursor / Copilot catalog
 ├── marketplace.json                   # ZCode root catalog
 ├── packages/                          # Single source of truth (one dir per plugin)
-│   ├── eng-system/                    # v0.3.6: 7 skills + 13 templates + logos + 7 adapters
+│   ├── eng-system/                    # v1.0.0: 8 skills + 14 templates + logos + 7 adapters
 │   │   ├── VERSION
 │   │   ├── CHANGELOG.md
 │   │   ├── README.md / README_EN.md

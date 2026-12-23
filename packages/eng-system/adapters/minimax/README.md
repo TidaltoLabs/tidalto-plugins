@@ -10,7 +10,7 @@
 | `icon` 为包内相对路径的 PNG / JPEG / WebP | manifest 写 `icon.png`，构建时从 `packages/eng-system/logos/logo.png` 复制到包根（不重复维护二进制） |
 | `author` 为字符串（不是对象） | `"author": "TidaltoLabs"` |
 | `category` 取官方固定枚举 | `"Productivity"` |
-| `apps` / `mcpServers` / `skills` 为数组，未用留空 | 前两项为 `[]`，`skills` 列出全部 7 个技能 |
+| `apps` / `mcpServers` / `skills` 为数组，未用留空 | 前两项为 `[]`，`skills` 列出全部 8 个技能 |
 | 不接受 `darkIcon`、不受理 `hooks` | 清单中均不出现这两个字段 |
 | 路径每段匹配 `^[A-Za-z0-9._-]+$` | 产物只落在 `skills/`、`templates/`、`logos/` 等纯 ASCII 路径下 |
 | 不接受依赖可执行位的文件 | 官方包内 `*.sh` 统一降为 0644，技能正文用 `bash <脚本路径>` 显式解释器调用 |
@@ -67,6 +67,6 @@ MiniMax **官方上架目录**不读取 GitHub 市场清单，只能通过飞书
 
 - [ ] ZIP 顶层直接包含 `.minimax-plugin/plugin.json`，无多余嵌套目录
 - [ ] `name`、包目录与 manifest 一致；包内容变化时已提升 `version`
-- [ ] 7 个技能全部被 manifest `skills` 引用，且 frontmatter `name` 与目录名一致
+- [ ] 8 个技能全部被 manifest `skills` 引用，且 frontmatter `name` 与目录名一致
 - [ ] 图标、展示名、描述、分类与示例 query 均为正式内容
 - [ ] 包内无密钥、无个人数据、无安装脚本、无软链接、无依赖可执行位的文件

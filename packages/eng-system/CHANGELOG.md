@@ -2,7 +2,7 @@
 title: 变更记录
 type: changelog
 status: active
-updated: 2026-12-06
+updated: 2026-12-23
 ---
 
 # CHANGELOG
@@ -13,11 +13,40 @@ updated: 2026-12-06
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-23
+
+### 破坏性变更
+
+- **从「开环人工重文档瀑布」彻底升级为「闭环控制 + 可机验 Eval 负反馈 + 异步并发托管」范式**：
+  - **主验收门禁切换**：废除「代码行覆盖率 ≥80%/75%/100%」作为里程碑唯一硬门禁，覆盖率降级为辅助观察信号；主门禁切换为 `eng-eval` 的 L1–L4 真实运行机验契约（涉及 IO/外部依赖必须含 L2+ 真实验证，禁止纯 Mock 冒充）与独立 Verifier（Generator ≠ Verifier）实测证据。
+  - **里程碑模板结构精简（九段 → 七段）**：`templates/milestone.md.tpl` 升级为「目标与设定点 / 非目标与止损条件 / 前置探查与并发写权 Shard / 交付物 / 机验 Eval 契约 / 风险、Schema 变更与熔断条件 / 独立 Verifier 验收记录」，无库表变更或无外部未知能力时按需省略空表。
+  - **`AGENTS.md.tpl` 移除僵化过程微操并加装冷热约束**：删除「新增任何第三方依赖前必须写 ADR」「单函数不超过 80 行」等过程微操条款，新增热文档软上限（`AGENTS.md` ≤200 行）与 `docs/archive/` 冷归档约定。
+  - **`eng-audit` 拆分机械自愈与逻辑裁决**：机械一致性问题不再默认强制停等二阶段审批，支持自主修复并重跑脚本归零；逻辑结论矛盾仍严格坚持「阶段一报告 / 阶段二修复」。
+  - **从 `0.3.x` 迁移指南**：
+    1. 存量项目无需推翻既有 `docs/` 文档：历史已完成里程碑保持原样或归档至 `docs/archive/`；
+    2. 新开里程碑直接使用 v1.0 七段设定点模板，补充 L2+ 机验 Eval 契约与写权 Shard；
+    3. 精简仓库根 `AGENTS.md` 至 ≤200 行，将历史 `ROADMAP` 与早期 `CHANGELOG` 沉入 `docs/archive/`；
+    4. 跨里程碑持续防退化脚本按需沉淀至 `evals/E<N>-<slug>.md`；重装或升级宿主插件以获取新增的第 8 个技能 `eng-eval`。
+
+### 新增
+
+- **独立第 8 技能 `eng-eval`（`skills/eng-eval/SKILL.md`）**：定义双载体挂载（内嵌 `M<NN>` 或独立 `evals/E<N>`，统一使用 Markdown `eval-manifest` 单一命令源防双写漂移）、L1–L4 真实度分级、机验契约五要素、独立 Verifier 协议（Generator ≠ Verifier + **步骤 0 `base_commit` 防篡改 Diff 审计**）与 4 条标准收敛熔断器及合法恢复回路（重签 `base_commit` / 经 ADR 合法 Re-baseline）
+- **独立 Eval 模板 `templates/eval-spec.md.tpl`**（模板总数 13 → 14）与 **可选轻量执行器 `skills/eng-eval/scripts/eval-gate.sh`**（POSIX bash、零网络；支持 `--from-md` 直接解析 Markdown `eval-manifest` 代码块、`--timeout` 兜底 watchdog、`--cwd`、`--save-evidence`、`--require-l2`、`--fail-fast`、`SKIP:<理由>`，内置 `</dev/null` + 独立 fd 隔离彻底杜绝 stdin 吞噬）
+- **并发与异步托管完整协议（`eng-system` / `eng-milestone`）**：明确 Worktree / Shard 文件写权独占、全面禁写清单（含共享 `A<N>` 与 `evals/E<N>` 验收表）、确定性 **`.eng-pending/M<NN>-<类型>-<slug>.md` 暂存片段协议与单点整合 7 步消费流水线**，以及并发批次 `y` 位绑发布批次防 SemVer tag 倒挂规则
+- **探索期轻量锁、升档判据与入口 D**：`AGENTS.md.tpl` 新增 `tier: exploration | tool | full` 声明与 Kill/Graduation Criteria，`eng-bootstrap` 新增「入口 D · 轻量档原地增量升档」，`eng-system` 接手导览按 `tier` 分流避免与轻量锁冲突；`eng-decision` 与 `decision.md.tpl` 补齐业务/验证止损线
+- **冷热上下文治理与三脚本全面对齐**：公开热文档软上限（`AGENTS ≤200` / `ROADMAP ≤250` / `CHANGELOG ≤400`，环境变量可调）；`mechanical-check.sh` 保留 `file:line`、检出同名双链歧义、兼容 `1.x+` 版本号、校验 `frontmatter` 枚举且无 SIGPIPE 崩溃、联合扫描 `docs/archive/` 防误报；`number-inventory.sh` 兼容项目根并合并 `docs/archive/` 防旧号重用；`keyword-residue.sh` 支持 `--root`、排除冷归档/依赖目录并补架构校准留痕词
+
+### 变更
+
+- 全量升级 7 个既有技能正文与核心模板（`AGENTS.md.tpl` / `milestone.md.tpl` / `ROADMAP.md.tpl` / `architecture.md.tpl` / `decision.md.tpl` / `review.md.tpl`）对齐闭环控制、客观约束 `C<N>` 对接 Eval 回归守卫、调研 `[待确认]` 对接 PoC 探针
+- 全量同步 7 个宿主适配清单（MiniMax 清单补入 `skills/eng-eval/SKILL.md`）、3 份市场清单、`scripts/build.sh` 与中英文 README 至 **v1.0.0**（8 技能 / 14 模板）
+
 ### 修复
 
-- **MiniMax Code 安装指引纠正**：客户端「从 Git 仓库导入」把**仓库或子目录本身当作单个插件包**读取，包根必须命中它认得的清单格式（包根 `plugin.json` / `.minimax-plugin/plugin.json` / `.claude-plugin/plugin.json` / `.codex-plugin/plugin.json`）。本仓库根目录是多插件市场清单、不是插件包，直接填仓库根必然报「找不到插件清单」。
-  - `README.md` / `README_EN.md`：MiniMax Code 章节改为「三条安装路径」（添加插件市场 / 从 Git 仓库导入产物子目录 / 本地复制），并列出三个可被 MiniMax Code 识别的产物及其确切导入地址，标注 `qoder/`、`zcode/`、`antigravity/`、`dsh/` 为其他宿主私有格式、不可用于导入
-  - `adapters/minimax/README.md`：新增「从 Git 仓库导入（客户端入口）」一节，说明包根清单优先级与三个导入地址
+- **修复 `templates/AGENTS.md.tpl` 内部矛盾**：`docs/architecture/` 命名规范由错误的 `NN-slug` 修正为 `A<N>-slug`，补齐漏列的 `docs/reviews/`，消除覆盖率数字在同一模板内的重复硬编码
+- **修复 `mechanical-check.sh` 三处缺陷**：补全漏检的 `docs/architecture/A<N>` 编号校验；修复无 `.md` 文件时 `awk` 阻塞等待 stdin 的挂起隐患；排除 `node_modules/`、`.venv/`、`dist/`、`build/`、`target/`、`archive/` 等干扰目录
+- **修复旧单插件残留路径**：`packages/eng-system/README.md` / `README_EN.md` 与 `adapters/dsh/README.md` 中的零安装路径修正为 `plugins/eng-system/dsh/` 与 `packages/eng-system/templates/`
+- **MiniMax Code 安装指引纠正**（并入 1.0.0 发布）：明确客户端「从 Git 仓库导入」须指向单个插件产物子目录，而非仓库根市场清单
 
 ## [0.3.6] - 2026-12-06
 

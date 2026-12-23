@@ -2,7 +2,7 @@
 title: tidalto-plugins 市场变更记录
 type: changelog
 status: active
-updated: 2026-12-06
+updated: 2026-12-23
 ---
 
 # CHANGELOG
@@ -27,6 +27,7 @@ updated: 2026-12-06
 
 ### 新增
 
+- **`eng-system` 升级至 v1.0.0（闭环控制与机验 Eval 范式重构，破坏性升级）**：新增独立技能 `eng-eval`（含 `templates/eval-spec.md.tpl` 与可选执行器 `eval-gate.sh`），全面引入 L1–L4 真实度分级、独立 Verifier（Generator ≠ Verifier）、4 条收敛熔断器、并发 Worktree/Shard 写权与单点整合协议、热文档冷归档治理与探索期轻量锁，并修复模板与 `mechanical-check.sh` 自身不一致；完整破坏性变更与 `0.3.x → 1.0.0` 迁移指引见 [packages/eng-system/CHANGELOG.md](packages/eng-system/CHANGELOG.md)
 - `eng-system` 升级至 **v0.3.6**：新增 MiniMax Code 宿主适配（`packages/eng-system/adapters/minimax/.minimax-plugin/plugin.json` → `plugins/eng-system/minimax/`），`scripts/build.sh` 同步产出官方市场投稿用 `eng-system-<version>-minimax.zip`（ZIP 顶层直接为 `.minimax-plugin/`）并新增 MiniMax 清单规范自检；`eng-system` 完整历史见 [packages/eng-system/CHANGELOG.md](packages/eng-system/CHANGELOG.md)
 - **`brand-kit-maker` 升级至 v0.1.2**：新增暖色调色卡扇形设计风格图标 `packages/brand-kit-maker/logos/`（`logo.svg` + 512/256/128 透明底 PNG），补齐 Claude Code / Codex 清单与 `.claude-plugin/marketplace.json` 的图标声明，并升级双语 README 头部
 - **新插件 `brand-kit-maker` v0.1.1**（`packages/brand-kit-maker/`）：承接面向具备原生生图能力的 **Claude Code** 与 **Codex** 的品牌制作套件插件（含 `brand-kit` 技能、需求/交付参考、PowerShell 7 导出脚本、Cormorant Garamond 字体及 Ravn Kolchis 案例）

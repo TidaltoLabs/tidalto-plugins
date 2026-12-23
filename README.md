@@ -25,7 +25,7 @@
 
 | 插件 | 版本 | 简介 | 技能数 | Claude Code | Codex / Cursor / Copilot | Antigravity | ZCode | DSH | Qoder | MiniMax Code | 文档 |
 |---|---:|---|---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|---|
-| **[eng-system](packages/eng-system/README.md)** | `0.3.6` | 工程文档体系技能组：接手导览、骨架引导、调研协议、决策记录、架构规格、里程碑规划与验收、一致性审查 | 7 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | [中文](packages/eng-system/README.md) · [EN](packages/eng-system/README_EN.md) |
+| **[eng-system](packages/eng-system/README.md)** | `1.0.0` | 闭环工程体系技能组：总控并发托管、冷热骨架引导、四档调研、ADR 决策与止损、架构约束、设定点里程碑、可机验负反馈 Eval、静态一致性自愈审计 | 8 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | [中文](packages/eng-system/README.md) · [EN](packages/eng-system/README_EN.md) |
 | **[brand-kit-maker](packages/brand-kit-maker/README.md)** | `0.1.2` | 品牌制作套件：从品牌需求与设计讨论出发，定稿 Logo、配色、文案与字体，并导出完整站点品牌套件 | 1 | ✅ | ✅ | — | — | — | — | — | [中文](packages/brand-kit-maker/README.md) · [EN](packages/brand-kit-maker/README_EN.md) |
 
 > **为什么 `brand-kit-maker` 目前仅开放给 Claude Code 与 Codex？**
@@ -132,7 +132,7 @@ tidalto-plugins/
 ├── .agents/plugins/marketplace.json   # Codex / Cursor / Copilot 市场清单
 ├── marketplace.json                   # ZCode 根市场清单
 ├── packages/                          # 唯一手写源（每个插件一个独立目录）
-│   ├── eng-system/                    # v0.3.6：7 技能 + 13 模板 + logos + 7 宿主适配
+│   ├── eng-system/                    # v1.0.0：8 技能 + 14 模板 + logos + 7 宿主适配
 │   │   ├── VERSION
 │   │   ├── CHANGELOG.md
 │   │   ├── README.md / README_EN.md

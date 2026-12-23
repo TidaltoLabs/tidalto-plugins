@@ -7,9 +7,9 @@ updated: <YYYY-MM-DD>
 
 # CHANGELOG
 
-本文件记录**用户可感知的变化**。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号规则见 [[AGENTS]] §三。
+本文件记录**用户可感知的变化**。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号规则见 [[AGENTS]] §四。
 
-> 版本号与里程碑的对应关系以 [[ROADMAP]] 为唯一权威。
+> 版本号与里程碑的对应关系以 [[ROADMAP]] 为唯一权威；早期版本请按 [[AGENTS]] §六 冷归档至 `docs/archive/`。
 
 ---
 
