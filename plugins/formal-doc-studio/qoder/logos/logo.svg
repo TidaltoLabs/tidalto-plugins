@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- 留约 10% 透明安全边距，主板使用深海藏蓝与细金标线 -->
+  <rect x="48" y="48" width="416" height="416" rx="76" fill="#0B2545"/>
+  <rect x="64" y="64" width="384" height="384" rx="62" fill="none" stroke="#B8860B" stroke-width="6" opacity="0.88"/>
+  <!-- 象牙白正式公文页面 -->
+  <path d="M150 118 H312 L364 170 V394 H150 Z" fill="#F8FAFC"/>
+  <!-- 折角 -->
+  <path d="M312 118 V170 H364 Z" fill="#CBD5E1"/>
+  <!-- 顶部藏蓝+细金双线抬头 -->
+  <rect x="180" y="150" width="106" height="14" rx="2" fill="#0B2545"/>
+  <rect x="180" y="172" width="154" height="4.5" rx="1" fill="#B8860B"/>
+  <!-- 结构化排版线条（表格与段落） -->
+  <rect x="180" y="198" width="154" height="11" rx="2" fill="#334155"/>
+  <rect x="180" y="220" width="128" height="9" rx="2" fill="#64748B"/>
+  <rect x="180" y="242" width="154" height="44" rx="3" fill="#EFF4FA" stroke="#0B2545" stroke-width="3.5"/>
+  <line x1="180" y1="264" x2="334" y2="264" stroke="#94A3B8" stroke-width="2.5"/>
+  <line x1="234" y1="242" x2="234" y2="286" stroke="#94A3B8" stroke-width="2.5"/>
+  <line x1="286" y1="242" x2="286" y2="286" stroke="#94A3B8" stroke-width="2.5"/>
+  <!-- 底部正文短行与细金认证印记 -->
+  <rect x="180" y="306" width="112" height="9" rx="2" fill="#64748B"/>
+  <rect x="180" y="325" width="90" height="9" rx="2" fill="#94A3B8"/>
+  <rect x="180" y="346" width="102" height="9" rx="2" fill="#94A3B8"/>
+  <circle cx="318" cy="340" r="24" fill="#B8860B"/>
+  <circle cx="318" cy="340" r="17" fill="none" stroke="#FFFFFF" stroke-width="2.5"/>
+  <path d="M310 340 L316 346 L327 333" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

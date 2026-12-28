@@ -1,0 +1,31 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "formal-doc-studio",
+  "version": "0.1.0",
+  "description": "严肃、保守、严谨的正式技术规划书与资源规格汇报编排套件：内建 Python 环境/PDF 引擎/依赖包检查与双主题模板，同源产出 Markdown 与 A4 竖版 PDF。",
+  "author": {
+    "name": "TidaltoLabs"
+  },
+  "repository": "https://github.com/TidaltoLabs/tidalto-plugins",
+  "license": "MIT",
+  "keywords": [
+    "documentation",
+    "pdf",
+    "markdown",
+    "proposal",
+    "specification",
+    "formal-report"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Formal Doc Studio",
+        "shortDescription": "严肃正式文档编排（MD + A4 PDF）",
+        "category": "Productivity",
+        "brandColor": "#0B2545",
+        "logo": "./logos/logo.png",
+        "composerIcon": "./logos/logo.png"
+      }
+    }
+  }
+}

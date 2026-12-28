@@ -6,7 +6,7 @@
 
 **TidaltoLabs Official Multi-Host Agent Plugin Marketplace**
 
-[![Plugins](https://img.shields.io/badge/plugins-2-0EA5E9)](#plugin-catalog)
+[![Plugins](https://img.shields.io/badge/plugins-3-0EA5E9)](#plugin-catalog)
 [![Agent Plugins](https://img.shields.io/badge/Agent_Plugins-1.0.0-334155)](https://agent-plugins.org/schemas/1.0.0/plugin.schema.json)
 [![Antigravity Plugin](https://img.shields.io/badge/Antigravity_Plugin-v1-334155)](https://antigravity.google/schemas/v1/plugin.json)
 [![License: MIT](https://img.shields.io/badge/license-MIT-64748B)](LICENSE)
@@ -27,6 +27,7 @@ This repository is the official **TidaltoLabs** Agent Plugin Marketplace (evolve
 |---|---:|---|---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|---|
 | **[eng-system](packages/eng-system/README_EN.md)** | `1.0.0` | Closed-loop engineering skill suite: orchestrated concurrent routing, hot/cold skeleton bootstrap, graded research, ADRs with kill criteria, architecture specs, milestone setpoints, machine-verifiable Eval feedback, and consistency audits | 8 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | [EN](packages/eng-system/README_EN.md) · [中文](packages/eng-system/README.md) |
 | **[brand-kit-maker](packages/brand-kit-maker/README_EN.md)** | `0.1.2` | Interactive brand discovery & sign-off workflow for logo, palette, copy, and typography, with PowerShell brand-kit export | 1 | ✅ | ✅ | — | — | — | — | — | [EN](packages/brand-kit-maker/README_EN.md) · [中文](packages/brand-kit-maker/README.md) |
+| **[formal-doc-studio](packages/formal-doc-studio/README_EN.md)** | `0.1.0` | Serious, conservative, rigorous formal document studio (`navy-gold` proposal & `mono-print` spec themes) with Python environment/dependency diagnostics, compiling single-source Markdown + A4 portrait PDF | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | [EN](packages/formal-doc-studio/README_EN.md) · [中文](packages/formal-doc-studio/README.md) |
 
 > **Why is `brand-kit-maker` currently scoped to Claude Code & Codex?**
 > Its interactive design phase relies on native image generation and visual proof review inside the host session, so it currently targets Claude Code and Codex. Its export scripts run on Windows PowerShell 7. Support for additional hosts may be added later.
@@ -46,6 +47,7 @@ claude plugin marketplace add TidaltoLabs/tidalto-plugins
 # 2. Install plugins on demand
 claude plugin install eng-system@tidalto-plugins
 claude plugin install brand-kit-maker@tidalto-plugins
+claude plugin install formal-doc-studio@tidalto-plugins
 ```
 
 ### Codex CLI (Agent Plugins 1.0)
@@ -57,11 +59,12 @@ codex plugin marketplace add TidaltoLabs/tidalto-plugins
 # 2. Install plugins on demand
 codex plugin add eng-system@tidalto-plugins
 codex plugin add brand-kit-maker@tidalto-plugins
+codex plugin add formal-doc-studio@tidalto-plugins
 ```
 
 ### Cursor / GitHub Copilot
 
-Add this GitHub repository in the host's plugin marketplace panel (reads `.agents/plugins/marketplace.json`) and install `eng-system` or `brand-kit-maker`.
+Add this GitHub repository in the host's plugin marketplace panel (reads `.agents/plugins/marketplace.json`) and install `eng-system`, `brand-kit-maker`, or `formal-doc-studio`.
 
 ### Google Antigravity (`agy`)
 
@@ -69,39 +72,44 @@ Install directly via the GitHub subdirectory URL (syncs automatically across App
 
 ```bash
 agy plugin install https://github.com/TidaltoLabs/tidalto-plugins/tree/main/plugins/eng-system/antigravity
+agy plugin install https://github.com/TidaltoLabs/tidalto-plugins/tree/main/plugins/formal-doc-studio/antigravity
 ```
 
 > **Note**: Always pass the specific plugin subdirectory URL rather than the bare repository root URL to avoid `agy` bulk-scanning `plugins/`.
 
 ### ZCode
 
-Open **Plugin Marketplace → Add → Add plugin marketplace** in the ZCode UI, enter `TidaltoLabs/tidalto-plugins`, and install `eng-system` (UI only, no CLI; ZCode reads `.claude-plugin/marketplace.json` with higher priority when present alongside root `marketplace.json`).
+Open **Plugin Marketplace → Add → Add plugin marketplace** in the ZCode UI, enter `TidaltoLabs/tidalto-plugins`, and install `eng-system` or `formal-doc-studio` (UI only, no CLI; ZCode reads `.claude-plugin/marketplace.json` with higher priority when present alongside root `marketplace.json`).
 
 ### Qoder
 
-Qoder's public marketplace is **review-based via its publishing center**; it does not support adding a GitHub repository as a plugin marketplace. The build emits `plugins/eng-system/eng-system-<version>-qoder.zip` (with `.qoder-plugin/plugin.json` directly at the ZIP top level) for local install or review submission:
+Qoder's public marketplace is **review-based via its publishing center**; it does not support adding a GitHub repository as a plugin marketplace. The build emits the following ZIP archives (with `.qoder-plugin/plugin.json` directly at the ZIP top level) for local install or review submission:
 
-- **Local install**: import the ZIP as a local plugin in Qoder (installs into the user-scope plugin directory);
-- **Public marketplace**: once the review passes, search `eng-system` in the Qoder plugin marketplace; upgrades follow SemVer through the marketplace.
+- `plugins/eng-system/eng-system-<version>-qoder.zip`
+- `plugins/formal-doc-studio/formal-doc-studio-<version>-qoder.zip`
+
+- **Local install**: import the corresponding ZIP as a local plugin in Qoder (installs into the user-scope plugin directory);
+- **Public marketplace**: once the review passes, search `eng-system` or `formal-doc-studio` in the Qoder plugin marketplace; upgrades follow SemVer through the marketplace.
 
 ### MiniMax Code
 
 MiniMax Code has three ways in, and **each one reads a different file from a different place** — point it at the wrong place and the plugin is simply not discovered:
 
 - **Add plugin marketplace**: enter `TidaltoLabs/tidalto-plugins`; the client reads `.agents/plugins/marketplace.json` at the repository root and resolves every entry's `source`;
-- **Import from a Git repository**: you must enter **one plugin's product subdirectory** — `https://github.com/TidaltoLabs/tidalto-plugins/tree/main/plugins/eng-system/minimax` (the official MiniMax format; `.../plugins/eng-system/agent-plugins` and `.../plugins/eng-system/claude` are recognized too). **Entering the repository root fails** — the root holds a multi-plugin marketplace catalog, not a plugin package;
-- **Local install**: copy `plugins/eng-system/minimax/` into `~/.minimax/plugins/eng-system/`; the Desktop rescans it automatically.
+- **Import from a Git repository**: you must enter **one plugin's product subdirectory** — e.g. `https://github.com/TidaltoLabs/tidalto-plugins/tree/main/plugins/eng-system/minimax` or `https://github.com/TidaltoLabs/tidalto-plugins/tree/main/plugins/formal-doc-studio/minimax` (the official MiniMax format; each plugin's `.../agent-plugins` and `.../claude` directories are recognized too). **Entering the repository root fails** — the root holds a multi-plugin marketplace catalog, not a plugin package;
+- **Local install**: copy `plugins/<plugin>/minimax/` into `~/.minimax/plugins/<plugin>/` (e.g. `eng-system` or `formal-doc-studio`); the Desktop rescans it automatically.
 
-The build emits `plugins/eng-system/minimax/` (the official package, with `.minimax-plugin/plugin.json` at its root) and the submission ZIP `plugins/eng-system/eng-system-<version>-minimax.zip`. The official listing catalog is reachable only through the submission form; once listed, search `eng-system` in the plugin marketplace — upgrades follow the official SemVer version.
+The build emits `plugins/<plugin>/minimax/` (the official package, with `.minimax-plugin/plugin.json` at its root) and the submission ZIP `plugins/<plugin>/<plugin>-<version>-minimax.zip`. The official listing catalog is reachable only through the submission form; once listed, search the plugin name in the plugin marketplace — upgrades follow the official SemVer version.
 
 ### DSH (DeepSeek Harness)
 
 ```bash
-# Install the eng-system bundle from GitHub (pin a commit or branch until listed on a marketplace)
+# Install bundles from GitHub (pin a commit or branch until listed on a marketplace)
 dsh plugin --profile web add "git+https://github.com/TidaltoLabs/tidalto-plugins.git#main&path:plugins/eng-system/dsh"
+dsh plugin --profile web add "git+https://github.com/TidaltoLabs/tidalto-plugins.git#main&path:plugins/formal-doc-studio/dsh"
 ```
 
-For zero-install usage, see [packages/eng-system/adapters/dsh/README.md](packages/eng-system/adapters/dsh/README.md).
+For zero-install usage, see [packages/eng-system/adapters/dsh/README.md](packages/eng-system/adapters/dsh/README.md) and [packages/formal-doc-studio/adapters/dsh/README.md](packages/formal-doc-studio/adapters/dsh/README.md).
 
 ---
 
@@ -140,18 +148,27 @@ tidalto-plugins/
 │   │   ├── templates/
 │   │   ├── logos/
 │   │   └── adapters/
-│   └── brand-kit-maker/               # v0.1.2: brand-kit skill + templates + scripts + fonts + example + logos + 2 adapters
+│   ├── brand-kit-maker/               # v0.1.2: brand-kit skill + templates + scripts + fonts + example + logos + 2 adapters
+│   │   ├── VERSION
+│   │   ├── README.md / README_EN.md
+│   │   ├── skills/
+│   │   ├── templates/
+│   │   ├── scripts/
+│   │   ├── assets/
+│   │   ├── examples/
+│   │   └── adapters/
+│   └── formal-doc-studio/             # v0.1.0: 1 skill + 2 check/scaffold scripts + 3 templates + logos + 7 adapters
 │       ├── VERSION
+│       ├── CHANGELOG.md
 │       ├── README.md / README_EN.md
 │       ├── skills/
 │       ├── templates/
-│       ├── scripts/
-│       ├── assets/
-│       ├── examples/
+│       ├── logos/
 │       └── adapters/
 ├── plugins/                           # Committed build artifacts (generated by scripts/build.sh)
 │   ├── eng-system/{agent-plugins,antigravity,claude,minimax,qoder,zcode,dsh}/
-│   └── brand-kit-maker/{agent-plugins,claude}/
+│   ├── brand-kit-maker/{agent-plugins,claude}/
+│   └── formal-doc-studio/{agent-plugins,antigravity,claude,minimax,qoder,zcode,dsh}/
 └── scripts/
     └── build.sh                       # Whole-repo self-check + multi-plugin builder
 ```

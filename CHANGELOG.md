@@ -2,7 +2,7 @@
 title: tidalto-plugins 市场变更记录
 type: changelog
 status: active
-updated: 2026-12-23
+updated: 2026-12-28
 ---
 
 # CHANGELOG
@@ -12,6 +12,10 @@ updated: 2026-12-23
 ---
 
 ## [Unreleased]
+
+### 新增
+
+- **新插件 `formal-doc-studio` v0.1.0**（`packages/formal-doc-studio/`）：面向技术规划书、立项方案与资源规格汇报的严肃正式文档编排插件，内建 `navy-gold`（藏蓝细金正式立项规划）与 `mono-print`（黑白印刷严肃规格汇报）双主题模板、参数化矢量 SVG 图表、四道程序化强门禁与零依赖 Python 环境/PDF 引擎/依赖检查脚本 `check_env.py`，同源产出 Markdown 与 A4 竖版 PDF；完整覆盖全部 7 个宿主适配；详情见 [packages/formal-doc-studio/CHANGELOG.md](packages/formal-doc-studio/CHANGELOG.md)
 
 ### 变更
 

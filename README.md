@@ -6,7 +6,7 @@
 
 **TidaltoLabs 官方多宿主 Agent 插件市场**
 
-[![Plugins](https://img.shields.io/badge/plugins-2-0EA5E9)](#插件目录)
+[![Plugins](https://img.shields.io/badge/plugins-3-0EA5E9)](#插件目录)
 [![Agent Plugins](https://img.shields.io/badge/Agent_Plugins-1.0.0-334155)](https://agent-plugins.org/schemas/1.0.0/plugin.schema.json)
 [![Antigravity Plugin](https://img.shields.io/badge/Antigravity_Plugin-v1-334155)](https://antigravity.google/schemas/v1/plugin.json)
 [![License: MIT](https://img.shields.io/badge/license-MIT-64748B)](LICENSE)
@@ -27,6 +27,7 @@
 |---|---:|---|---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|---|
 | **[eng-system](packages/eng-system/README.md)** | `1.0.0` | 闭环工程体系技能组：总控并发托管、冷热骨架引导、四档调研、ADR 决策与止损、架构约束、设定点里程碑、可机验负反馈 Eval、静态一致性自愈审计 | 8 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | [中文](packages/eng-system/README.md) · [EN](packages/eng-system/README_EN.md) |
 | **[brand-kit-maker](packages/brand-kit-maker/README.md)** | `0.1.2` | 品牌制作套件：从品牌需求与设计讨论出发，定稿 Logo、配色、文案与字体，并导出完整站点品牌套件 | 1 | ✅ | ✅ | — | — | — | — | — | [中文](packages/brand-kit-maker/README.md) · [EN](packages/brand-kit-maker/README_EN.md) |
+| **[formal-doc-studio](packages/formal-doc-studio/README.md)** | `0.1.0` | 严肃正式文档编排套件：内建 Python 环境/依赖检查与双主题模板（藏蓝细金立项规划 + 黑白印刷规格报告），同源产出 Markdown 与 A4 竖版 PDF | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | [中文](packages/formal-doc-studio/README.md) · [EN](packages/formal-doc-studio/README_EN.md) |
 
 > **为什么 `brand-kit-maker` 目前仅开放给 Claude Code 与 Codex？**
 > 该插件的设计讨论阶段依赖宿主会话原生的图像生成与看图评审能力，目前优先承接给默认具备生图能力的 Claude Code 与 Codex；导出脚本基于 Windows PowerShell 7。后续视其他宿主的生图能力与跨平台导出脚本完善后再扩展。
@@ -46,6 +47,7 @@ claude plugin marketplace add TidaltoLabs/tidalto-plugins
 # 2. 按需安装插件
 claude plugin install eng-system@tidalto-plugins
 claude plugin install brand-kit-maker@tidalto-plugins
+claude plugin install formal-doc-studio@tidalto-plugins
 ```
 
 ### Codex CLI（Agent Plugins 1.0）
@@ -57,11 +59,12 @@ codex plugin marketplace add TidaltoLabs/tidalto-plugins
 # 2. 按需安装插件
 codex plugin add eng-system@tidalto-plugins
 codex plugin add brand-kit-maker@tidalto-plugins
+codex plugin add formal-doc-studio@tidalto-plugins
 ```
 
 ### Cursor / GitHub Copilot
 
-在各自插件面板中添加本 GitHub 仓库（识别 `.agents/plugins/marketplace.json`），按需启用 `eng-system` 或 `brand-kit-maker`。
+在各自插件面板中添加本 GitHub 仓库（识别 `.agents/plugins/marketplace.json`），按需启用 `eng-system`、`brand-kit-maker` 或 `formal-doc-studio`。
 
 ### Google Antigravity（`agy`）
 
@@ -69,39 +72,44 @@ Antigravity 目前通过 GitHub 子目录 URL 安装（安装后 App / CLI / IDE
 
 ```bash
 agy plugin install https://github.com/TidaltoLabs/tidalto-plugins/tree/main/plugins/eng-system/antigravity
+agy plugin install https://github.com/TidaltoLabs/tidalto-plugins/tree/main/plugins/formal-doc-studio/antigravity
 ```
 
 > **注意**：请务必传入具体插件的子目录 URL，不要直接传仓库根 URL，避免触发 `agy` 对 `plugins/` 的批量扫描。
 
 ### ZCode
 
-在 ZCode UI 中打开：**插件市场 → 添加 → 添加插件市场**，填写 `TidaltoLabs/tidalto-plugins`，随后在列表中选择安装 `eng-system`（ZCode 无 CLI 入口；当同仓存在 `.claude-plugin/marketplace.json` 时 ZCode 优先读取该清单）。
+在 ZCode UI 中打开：**插件市场 → 添加 → 添加插件市场**，填写 `TidaltoLabs/tidalto-plugins`，随后在列表中选择安装 `eng-system` 或 `formal-doc-studio`（ZCode 无 CLI 入口；当同仓存在 `.claude-plugin/marketplace.json` 时 ZCode 优先读取该清单）。
 
 ### Qoder
 
-Qoder 公开市场采用**发布中心审核制**，不支持把 GitHub 仓库添加为插件市场。构建脚本会产出 `plugins/eng-system/eng-system-<version>-qoder.zip`（ZIP 顶层直接包含 `.qoder-plugin/plugin.json`），用于本地安装或发布中心提审：
+Qoder 公开市场采用**发布中心审核制**，不支持把 GitHub 仓库添加为插件市场。构建脚本会产出以下 ZIP 包（顶层直接包含 `.qoder-plugin/plugin.json`），用于本地安装或发布中心提审：
 
-- **本地安装**：将 ZIP 作为本地插件导入 Qoder（安装到用户级插件目录）；
-- **公开市场**：上架审核通过后，可直接在 Qoder 插件市场搜索 `eng-system` 安装，升级随市场版本（SemVer）更新。
+- `plugins/eng-system/eng-system-<version>-qoder.zip`
+- `plugins/formal-doc-studio/formal-doc-studio-<version>-qoder.zip`
+
+- **本地安装**：将对应 ZIP 作为本地插件导入 Qoder（安装到用户级插件目录）；
+- **公开市场**：上架审核通过后，可直接在 Qoder 插件市场搜索 `eng-system` 或 `formal-doc-studio` 安装，升级随市场版本（SemVer）更新。
 
 ### MiniMax Code
 
 MiniMax Code 有三种接入方式，**填的位置不同，客户端读到的文件也不同**——填错位置就会出现「发现不了插件」：
 
 - **添加插件市场**：填 `TidaltoLabs/tidalto-plugins`，客户端读仓库根的 `.agents/plugins/marketplace.json`，再按清单逐个解析插件包；
-- **从 Git 仓库导入**：必须填**单个插件的产物子目录** `https://github.com/TidaltoLabs/tidalto-plugins/tree/main/plugins/eng-system/minimax`（MiniMax 官方格式；另有 `.../plugins/eng-system/agent-plugins` 与 `.../plugins/eng-system/claude` 两种同样可识别的格式）。**填仓库根地址会失败**——根目录是多插件市场清单，不是插件包；
-- **本地安装**：把 `plugins/eng-system/minimax/` 复制到 `~/.minimax/plugins/eng-system/`，Desktop 自动重扫识别。
+- **从 Git 仓库导入**：必须填**单个插件的产物子目录**，例如 `https://github.com/TidaltoLabs/tidalto-plugins/tree/main/plugins/eng-system/minimax` 或 `https://github.com/TidaltoLabs/tidalto-plugins/tree/main/plugins/formal-doc-studio/minimax`（MiniMax 官方格式；各插件的 `.../agent-plugins` 与 `.../claude` 两种同样可识别）。**填仓库根地址会失败**——根目录是多插件市场清单，不是插件包；
+- **本地安装**：把 `plugins/<plugin>/minimax/` 复制到 `~/.minimax/plugins/<plugin>/`（如 `eng-system`、`formal-doc-studio`），Desktop 自动重扫识别。
 
-构建脚本会产出 `plugins/eng-system/minimax/`（官方包，根含 `.minimax-plugin/plugin.json`）与投稿用 `plugins/eng-system/eng-system-<version>-minimax.zip`；官方上架目录只能经飞书投稿表单进入，上架后可在插件市场搜索 `eng-system` 安装，升级随官方 SemVer 更新。
+构建脚本会产出 `plugins/<plugin>/minimax/`（官方包，根含 `.minimax-plugin/plugin.json`）与投稿用 `plugins/<plugin>/<plugin>-<version>-minimax.zip`；官方上架目录只能经飞书投稿表单进入，上架后可在插件市场搜索对应插件名安装，升级随官方 SemVer 更新。
 
 ### DSH（DeepSeek Harness）
 
 ```bash
-# 从 GitHub 安装 eng-system bundle（市场收录前建议固定 commit 或分支）
+# 从 GitHub 安装 bundle（市场收录前建议固定 commit 或分支）
 dsh plugin --profile web add "git+https://github.com/TidaltoLabs/tidalto-plugins.git#main&path:plugins/eng-system/dsh"
+dsh plugin --profile web add "git+https://github.com/TidaltoLabs/tidalto-plugins.git#main&path:plugins/formal-doc-studio/dsh"
 ```
 
-零安装用法见 [packages/eng-system/adapters/dsh/README.md](packages/eng-system/adapters/dsh/README.md)。
+零安装用法见 [packages/eng-system/adapters/dsh/README.md](packages/eng-system/adapters/dsh/README.md) 与 [packages/formal-doc-studio/adapters/dsh/README.md](packages/formal-doc-studio/adapters/dsh/README.md)。
 
 ---
 
@@ -140,18 +148,27 @@ tidalto-plugins/
 │   │   ├── templates/
 │   │   ├── logos/
 │   │   └── adapters/
-│   └── brand-kit-maker/               # v0.1.2：品牌套件技能 + 模板 + 脚本 + 字体 + 案例 + logos + 2 宿主适配
+│   ├── brand-kit-maker/               # v0.1.2：品牌套件技能 + 模板 + 脚本 + 字体 + 案例 + logos + 2 宿主适配
+│   │   ├── VERSION
+│   │   ├── README.md / README_EN.md
+│   │   ├── skills/
+│   │   ├── templates/
+│   │   ├── scripts/
+│   │   ├── assets/
+│   │   ├── examples/
+│   │   └── adapters/
+│   └── formal-doc-studio/             # v0.1.0：1 技能 + 2 诊断/脚手架脚本 + 3 模板 + logos + 7 宿主适配
 │       ├── VERSION
+│       ├── CHANGELOG.md
 │       ├── README.md / README_EN.md
 │       ├── skills/
 │       ├── templates/
-│       ├── scripts/
-│       ├── assets/
-│       ├── examples/
+│       ├── logos/
 │       └── adapters/
 ├── plugins/                           # 构建产物（入库，由 scripts/build.sh 生成，勿手改）
 │   ├── eng-system/{agent-plugins,antigravity,claude,minimax,qoder,zcode,dsh}/
-│   └── brand-kit-maker/{agent-plugins,claude}/
+│   ├── brand-kit-maker/{agent-plugins,claude}/
+│   └── formal-doc-studio/{agent-plugins,antigravity,claude,minimax,qoder,zcode,dsh}/
 └── scripts/
     └── build.sh                       # 全量自检 + 多插件构建脚本
 ```

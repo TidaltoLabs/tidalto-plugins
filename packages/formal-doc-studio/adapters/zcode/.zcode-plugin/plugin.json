@@ -1,0 +1,18 @@
+{
+  "name": "formal-doc-studio",
+  "displayName": "Formal Doc Studio",
+  "version": "0.1.0",
+  "description": "Serious, conservative, and rigorous technical proposal and resource specification studio generating synchronized Markdown and A4 portrait PDF with Python environment/dependency diagnostics.",
+  "descriptionZh": "严肃、保守、严谨的正式技术规划书与资源规格汇报编排套件：内建 Python 环境/PDF 引擎/依赖包检查与双主题模板，同源产出 Markdown 与 A4 竖版 PDF。",
+  "author": {
+    "name": "TidaltoLabs"
+  },
+  "keywords": [
+    "documentation",
+    "pdf",
+    "markdown",
+    "proposal",
+    "specification",
+    "formal-report"
+  ]
+}

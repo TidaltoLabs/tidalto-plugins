@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "name": "formal-doc-studio",
+  "displayName": "Formal Doc Studio",
+  "version": "0.1.0",
+  "description": "A formal, conservative, and rigorous technical proposal and resource specification studio that compiles a single JSON source into synchronized Markdown and print-ready A4 portrait PDF, with built-in Python environment and dependency diagnostics.",
+  "author": "TidaltoLabs",
+  "icon": "icon.png",
+  "category": "Productivity",
+  "exampleQueries": [
+    "Check my local Python runtime, PDF rendering engine, and optional dependencies with formal-doc-studio",
+    "Scaffold a navy-gold formal annual technical proposal and build synchronized Markdown and A4 PDF",
+    "Generate a mono-print hardware resource specification report ready for monochrome laser printing"
+  ],
+  "apps": [],
+  "mcpServers": [],
+  "skills": [
+    "skills/formal-doc-studio/SKILL.md"
+  ]
+}

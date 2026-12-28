@@ -1,0 +1,29 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "formal-doc-studio",
+  "displayName": "Formal Doc Studio",
+  "version": "0.1.0",
+  "description": "严肃、保守、严谨的正式技术规划书与资源规格汇报编排套件：内建 Python 环境/PDF 引擎/依赖包检查与双主题模板（藏蓝细金立项规划 + 黑白印刷规格报告），同源产出 Markdown 与 A4 竖版 PDF。",
+  "logo": "logos/logo.svg",
+  "suggestedPrompts": [
+    "先用 formal-doc-studio 检查本地 Python 环境、PDF 渲染引擎和可选依赖包",
+    "用 navy-gold 主题起草一份正式年度项目技术规划书并同源导出 Markdown 与 PDF",
+    "用 mono-print 黑白印刷主题生成一份多档位服务器资源规格汇报"
+  ],
+  "author": {
+    "name": "TidaltoLabs",
+    "url": "https://github.com/TidaltoLabs"
+  },
+  "homepage": "https://github.com/TidaltoLabs/tidalto-plugins/tree/main/packages/formal-doc-studio",
+  "repository": "https://github.com/TidaltoLabs/tidalto-plugins",
+  "license": "MIT",
+  "keywords": [
+    "documentation",
+    "pdf",
+    "markdown",
+    "proposal",
+    "specification",
+    "formal-report",
+    "print-layout"
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "name": "formal-doc-studio-dsh",
+  "description": "DeepSeek Harness bundle for formal-doc-studio: a serious, conservative, rigorous technical proposal and specification studio generating synchronized Markdown and A4 portrait PDF with Python environment/dependency diagnostics.",
+  "version": "0.1.0",
+  "icon": "./logos/logo.svg",
+  "license": "MIT",
+  "author": {
+    "name": "TidaltoLabs",
+    "url": "https://github.com/TidaltoLabs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TidaltoLabs/tidalto-plugins.git",
+    "directory": "plugins/formal-doc-studio/dsh"
+  },
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./icon": "./logos/logo.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "skills",
+    "templates",
+    "logos",
+    "README.md",
+    "README_CN.md",
+    "LICENSE",
+    "DSH-INSTALL.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-skill": "0.2.1-rc.5",
+    "@deepseek-ai/cordis": "~4.0.5"
+  }
+}

@@ -53,6 +53,30 @@
         "brand-kit",
         "image-generation"
       ]
+    },
+    {
+      "name": "formal-doc-studio",
+      "source": "./plugins/formal-doc-studio/claude",
+      "version": "0.1.0",
+      "displayName": "Formal Doc Studio",
+      "icon": "https://raw.githubusercontent.com/TidaltoLabs/tidalto-plugins/main/packages/formal-doc-studio/logos/logo.png",
+      "description": "严肃、保守、严谨的正式技术规划书与资源规格汇报编排套件：内建 Python 环境/PDF 引擎/依赖包检查与双主题模板，同源产出 Markdown 与 A4 竖版 PDF。",
+      "description_i18n": {
+        "en": "A serious, conservative, and rigorous formal document studio (navy-gold / mono-print themes) with Python environment diagnostics, generating synchronized Markdown and A4 portrait PDF.",
+        "zh-CN": "严肃、保守、严谨的正式技术规划书与资源规格汇报编排套件：内建 Python 环境/PDF 引擎/依赖包检查与双主题模板，同源产出 Markdown 与 A4 竖版 PDF。"
+      },
+      "author": {
+        "name": "TidaltoLabs"
+      },
+      "category": "productivity",
+      "tags": [
+        "documentation",
+        "pdf",
+        "markdown",
+        "proposal",
+        "specification",
+        "formal-report"
+      ]
     }
   ]
 }

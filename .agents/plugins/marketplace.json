@@ -37,6 +37,23 @@
       },
       "description": "从品牌需求和设计讨论出发，定稿 Logo、配色、文案与字体，并导出站点品牌套件。",
       "version": "0.1.2"
+    },
+    {
+      "name": "formal-doc-studio",
+      "source": {
+        "source": "local",
+        "path": "./plugins/formal-doc-studio/agent-plugins"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity",
+      "interface": {
+        "displayName": "Formal Doc Studio"
+      },
+      "description": "严肃、保守、严谨的正式技术规划书与资源规格汇报编排套件（navy-gold / mono-print），内建 Python 环境/依赖检查，同源产出 Markdown 与 A4 竖版 PDF。",
+      "version": "0.1.0"
     }
   ]
 }

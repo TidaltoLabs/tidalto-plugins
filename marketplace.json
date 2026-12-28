@@ -30,6 +30,27 @@
         "skills"
       ],
       "displayName": "Engineering System"
+    },
+    {
+      "name": "formal-doc-studio",
+      "source": "./plugins/formal-doc-studio/zcode",
+      "description": "严肃、保守、严谨的正式技术规划书与资源规格汇报编排套件（navy-gold / mono-print 双主题），内建 Python 环境/依赖检查，同源产出 Markdown 与 A4 竖版 PDF。",
+      "description_i18n": {
+        "en": "A serious, conservative, and rigorous formal document studio (navy-gold / mono-print themes) with Python environment diagnostics, generating synchronized Markdown and A4 portrait PDF.",
+        "zh-CN": "严肃、保守、严谨的正式技术规划书与资源规格汇报编排套件（navy-gold / mono-print 双主题），内建 Python 环境/依赖检查，同源产出 Markdown 与 A4 竖版 PDF。"
+      },
+      "version": "0.1.0",
+      "icon": "https://raw.githubusercontent.com/TidaltoLabs/tidalto-plugins/main/packages/formal-doc-studio/logos/logo.png",
+      "category": "productivity",
+      "tags": [
+        "documentation",
+        "pdf",
+        "markdown",
+        "proposal",
+        "specification",
+        "print-layout"
+      ],
+      "displayName": "Formal Doc Studio"
     }
   ]
 }
