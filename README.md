@@ -27,7 +27,7 @@
 |---|---:|---|---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|---|
 | **[eng-system](packages/eng-system/README.md)** | `1.0.0` | 闭环工程体系技能组：总控并发托管、冷热骨架引导、四档调研、ADR 决策与止损、架构约束、设定点里程碑、可机验负反馈 Eval、静态一致性自愈审计 | 8 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | [中文](packages/eng-system/README.md) · [EN](packages/eng-system/README_EN.md) |
 | **[brand-kit-maker](packages/brand-kit-maker/README.md)** | `0.1.2` | 品牌制作套件：从品牌需求与设计讨论出发，定稿 Logo、配色、文案与字体，并导出完整站点品牌套件 | 1 | ✅ | ✅ | — | — | — | — | — | [中文](packages/brand-kit-maker/README.md) · [EN](packages/brand-kit-maker/README_EN.md) |
-| **[formal-doc-studio](packages/formal-doc-studio/README.md)** | `0.1.0` | 严肃正式文档编排套件：内建 Python 环境/依赖检查与双主题模板（藏蓝细金立项规划 + 黑白印刷规格报告），同源产出 Markdown 与 A4 竖版 PDF | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | [中文](packages/formal-doc-studio/README.md) · [EN](packages/formal-doc-studio/README_EN.md) |
+| **[formal-doc-studio](packages/formal-doc-studio/README.md)** | `0.2.0` | 严肃正式文档多载体编排套件（5 套出版主题 × 3 原型）：单一 JSON/YAML 真源按需产出 Markdown、双轨/无分页离线 HTML、A4 竖横版 PDF 与移动端窄屏长图 PNG，内置环境检查及 6 项 DOM/SVG 门禁 | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | [中文](packages/formal-doc-studio/README.md) · [EN](packages/formal-doc-studio/README_EN.md) |
 
 > **为什么 `brand-kit-maker` 目前仅开放给 Claude Code 与 Codex？**
 > 该插件的设计讨论阶段依赖宿主会话原生的图像生成与看图评审能力，目前优先承接给默认具备生图能力的 Claude Code 与 Codex；导出脚本基于 Windows PowerShell 7。后续视其他宿主的生图能力与跨平台导出脚本完善后再扩展。
@@ -157,7 +157,7 @@ tidalto-plugins/
 │   │   ├── assets/
 │   │   ├── examples/
 │   │   └── adapters/
-│   └── formal-doc-studio/             # v0.1.0：1 技能 + 2 诊断/脚手架脚本 + 3 模板 + logos + 7 宿主适配
+│   └── formal-doc-studio/             # v0.2.0：1 技能 + 3 诊断/脚手架/DOM门禁脚本 + 4 模板 + logos + 7 宿主适配
 │       ├── VERSION
 │       ├── CHANGELOG.md
 │       ├── README.md / README_EN.md

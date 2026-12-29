@@ -27,7 +27,7 @@ This repository is the official **TidaltoLabs** Agent Plugin Marketplace (evolve
 |---|---:|---|---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|---|
 | **[eng-system](packages/eng-system/README_EN.md)** | `1.0.0` | Closed-loop engineering skill suite: orchestrated concurrent routing, hot/cold skeleton bootstrap, graded research, ADRs with kill criteria, architecture specs, milestone setpoints, machine-verifiable Eval feedback, and consistency audits | 8 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | [EN](packages/eng-system/README_EN.md) · [中文](packages/eng-system/README.md) |
 | **[brand-kit-maker](packages/brand-kit-maker/README_EN.md)** | `0.1.2` | Interactive brand discovery & sign-off workflow for logo, palette, copy, and typography, with PowerShell brand-kit export | 1 | ✅ | ✅ | — | — | — | — | — | [EN](packages/brand-kit-maker/README_EN.md) · [中文](packages/brand-kit-maker/README.md) |
-| **[formal-doc-studio](packages/formal-doc-studio/README_EN.md)** | `0.1.0` | Serious, conservative, rigorous formal document studio (`navy-gold` proposal & `mono-print` spec themes) with Python environment/dependency diagnostics, compiling single-source Markdown + A4 portrait PDF | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | [EN](packages/formal-doc-studio/README_EN.md) · [中文](packages/formal-doc-studio/README.md) |
+| **[formal-doc-studio](packages/formal-doc-studio/README_EN.md)** | `0.2.0` | Serious formal document studio (5 themes × 3 presets): compiles single-source JSON/YAML on demand into Markdown, paginated/continuous offline HTML, portrait/landscape A4 PDF, and mobile long-image PNG (390px@2x) with 6 automated DOM/SVG layout gates | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | [EN](packages/formal-doc-studio/README_EN.md) · [中文](packages/formal-doc-studio/README.md) |
 
 > **Why is `brand-kit-maker` currently scoped to Claude Code & Codex?**
 > Its interactive design phase relies on native image generation and visual proof review inside the host session, so it currently targets Claude Code and Codex. Its export scripts run on Windows PowerShell 7. Support for additional hosts may be added later.
@@ -157,7 +157,7 @@ tidalto-plugins/
 │   │   ├── assets/
 │   │   ├── examples/
 │   │   └── adapters/
-│   └── formal-doc-studio/             # v0.1.0: 1 skill + 2 check/scaffold scripts + 3 templates + logos + 7 adapters
+│   └── formal-doc-studio/             # v0.2.0: 1 skill + 3 check/scaffold/DOM-audit scripts + 4 templates + logos + 7 adapters
 │       ├── VERSION
 │       ├── CHANGELOG.md
 │       ├── README.md / README_EN.md

@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""formal-doc-studio Python 环境、PDF 渲染引擎与依赖包检查工具。
+"""formal-doc-studio Python 环境、渲染引擎与依赖包检查工具。
 
 功能：
 1. 检查当前 Python 版本（要求 >= 3.10），识别 macOS 系统 Python 3.9 并给出切换命令。
-2. 探测本地可用环境管理器（uv / conda / mamba / .venv / venv）并输出明确的环境切换指引。
-3. 分级探测 PDF 渲染引擎：首选本地 Chrome/Chromium/Edge 无头打印，其次 weasyprint / playwright。
+2. 支持 --mode html|pdf|all：
+   - html：仅需 Python >= 3.10，离线 HTML 与 Markdown 零外部引擎依赖即可编译；
+   - pdf / all（默认 pdf，保持向后兼容）：额外严格探测本地 Chrome/Edge/WeasyPrint/Playwright。
+3. 探测本地可用环境管理器（uv / conda / mamba / .venv / venv）并输出明确的环境切换指引。
 4. 检查可选 Python 依赖包（pypdf / Pillow / PyYAML），输出可复制的安装命令。
 5. 仅依赖 Python 标准库，无任何网络请求。
 
 用法：
   python3 check_env.py
-  python3 check_env.py --json
-  python3 check_env.py --engine chrome
+  python3 check_env.py --mode html
+  python3 check_env.py --mode pdf --json
+  python3 check_env.py --mode all --engine chrome
 """
 
 from __future__ import annotations
@@ -47,7 +50,7 @@ CHROME_CANDIDATES = [
 
 def _detect_chrome() -> str | None:
     for p in CHROME_CANDIDATES:
-        if p and pathlib.Path(p).is_file():
+        if p and pathlib.Path(p).is_file() and os.access(p, os.X_OK):
             return str(pathlib.Path(p))
     return None
 
@@ -82,7 +85,7 @@ def _detect_local_venv() -> str | None:
     return None
 
 
-def inspect_environment(target_engine: str = "auto") -> dict:
+def inspect_environment(target_engine: str = "auto", mode: str = "pdf") -> dict:
     py_ver = sys.version_info[:3]
     py_exe = sys.executable
     py_ok = py_ver >= MIN_PYTHON
@@ -113,27 +116,30 @@ def inspect_environment(target_engine: str = "auto") -> dict:
         },
         "yaml": {
             "installed": _has_module("yaml"),
-            "purpose": "扩展支持 YAML 格式数据源输入",
+            "purpose": "支持 YAML（.yaml/.yml）格式单一数据真源输入",
             "install_uv": "uv pip install pyyaml",
             "install_pip": "python3 -m pip install pyyaml",
         },
     }
 
-    # 判定可用 PDF 引擎
+    # 判定可用引擎（auto 优先 chrome -> playwright -> weasyprint，因 playwright 同时支持 mobile-png/verify_layout）
     selected_engine: str | None = None
     if target_engine == "chrome" and chrome_bin:
         selected_engine = "chrome"
-    elif target_engine == "weasyprint" and has_weasyprint:
-        selected_engine = "weasyprint"
     elif target_engine == "playwright" and has_playwright:
         selected_engine = "playwright"
+    elif target_engine == "weasyprint" and has_weasyprint:
+        selected_engine = "weasyprint"
     elif target_engine == "auto":
         if chrome_bin:
             selected_engine = "chrome"
-        elif has_weasyprint:
-            selected_engine = "weasyprint"
         elif has_playwright:
             selected_engine = "playwright"
+        elif has_weasyprint:
+            selected_engine = "weasyprint"
+
+    mobile_png_ready = bool(chrome_bin or has_playwright)
+    verify_layout_ready = bool(chrome_bin or has_playwright)
 
     switch_hints: list[str] = []
     if not py_ok or is_macos_sys_py:
@@ -147,16 +153,21 @@ def inspect_environment(target_engine: str = "auto") -> dict:
                 switch_hints.append(f"source {local_venv}/bin/activate")
         if conda_bin:
             if conda_env_file.is_file():
-                hint_env = conda_env_file.read_text(encoding="utf-8").strip()
-                switch_hints.append(f"conda activate {hint_env}   # 来自项目根 .conda_env")
+                try:
+                    hint_env = conda_env_file.read_text(encoding="utf-8").strip()
+                    if hint_env:
+                        switch_hints.append(f"conda activate {hint_env}   # 来自项目根 .conda_env")
+                except Exception:
+                    switch_hints.append("conda env list && conda activate <env_name>")
             else:
                 switch_hints.append("conda env list && conda activate <env_name>")
                 switch_hints.append("conda create -n formal-doc python=3.12 -y && conda activate formal-doc")
         if not switch_hints:
             switch_hints.append("请安装 Python >= 3.10（推荐 uv 或 conda），避免使用系统自带 Python 3.9")
 
+    need_pdf_engine = mode in ("pdf", "all")
     engine_install_hints: list[str] = []
-    if not selected_engine:
+    if need_pdf_engine and not selected_engine:
         if platform.system() == "Darwin":
             engine_install_hints.append("brew install --cask google-chrome   # 首选：无头 Chrome，零 pip 依赖")
         elif platform.system() == "Windows":
@@ -169,9 +180,21 @@ def inspect_environment(target_engine: str = "auto") -> dict:
             engine_install_hints.append("python3 -m pip install weasyprint   # 备选纯 Python PDF 渲染引擎")
         engine_install_hints.append("python3 -m pip install playwright && playwright install chromium")
 
-    ready = py_ok and (selected_engine is not None)
+    if mode == "html":
+        ready = py_ok
+    elif mode == "all":
+        ready = py_ok and (selected_engine is not None) and mobile_png_ready
+    else:
+        ready = py_ok and (selected_engine is not None)
     return {
+        "mode": mode,
         "ready": ready,
+        "capabilities": {
+            "html_md": py_ok,
+            "pdf": py_ok and (selected_engine is not None),
+            "mobile_png": py_ok and mobile_png_ready,
+            "verify_layout": py_ok and verify_layout_ready,
+        },
         "platform": platform.system(),
         "python": {
             "executable": py_exe,
@@ -203,7 +226,9 @@ def _print_report(info: dict) -> None:
     py = info["python"]
     pe = info["pdf_engines"]
     em = info["env_managers"]
+    mode = info.get("mode", "pdf")
     print("=== formal-doc-studio 本地环境诊断报告 ===")
+    print(f"检测模式：{mode}")
     print(f"系统平台：{info['platform']}")
     status_py = "[OK]" if py["ok"] else "[MISSING]"
     warn_sys = "（检测到 macOS 系统 Python，建议切换）" if py["is_macos_system_python"] else ""
@@ -216,11 +241,15 @@ def _print_report(info: dict) -> None:
     if em["conda_env_file"]:
         print(f"  .conda_env: {em['conda_env_file']}")
 
-    print("\n--- PDF 渲染引擎 ---")
-    print(f"  Chrome/Edge : {'[OK] ' + pe['chrome_bin'] if pe['chrome_bin'] else '[MISSING] 未检测到'}")
-    print(f"  WeasyPrint  : {'[OK] 已安装' if pe['weasyprint'] else '[OPTIONAL] 未安装'}")
-    print(f"  Playwright  : {'[OK] 已安装' if pe['playwright'] else '[OPTIONAL] 未安装'}")
-    print(f"  当前选定引擎: {pe['selected'] or '无可用引擎'}")
+    if mode in ("pdf", "all"):
+        print("\n--- PDF 渲染引擎 ---")
+        print(f"  Chrome/Edge : {'[OK] ' + pe['chrome_bin'] if pe['chrome_bin'] else '[MISSING] 未检测到'}")
+        print(f"  WeasyPrint  : {'[OK] 已安装' if pe['weasyprint'] else '[OPTIONAL] 未安装'}")
+        print(f"  Playwright  : {'[OK] 已安装' if pe['playwright'] else '[OPTIONAL] 未安装'}")
+        print(f"  当前选定引擎: {pe['selected'] or '无可用引擎'}")
+    else:
+        print("\n--- PDF / 移动端长图渲染引擎 ---")
+        print("  --mode html 已跳过强制引擎检查（如需导出 PDF、移动端长图 PNG 或运行 verify_layout.py，请改用 --mode pdf）")
 
     print("\n--- 可选 Python 依赖包 ---")
     for pkg, meta in info["optional_packages"].items():
@@ -241,14 +270,28 @@ def _print_report(info: dict) -> None:
 
     print("")
     if info["ready"]:
-        print("结论：[OK] 环境已就绪，可直接运行 build_doc.py 生成 Markdown 与 A4 竖版 PDF。")
+        if mode == "html":
+            print("结论：[OK] 离线 HTML 与 Markdown 零外部引擎依赖，可直接编译（如需导出 PDF 或移动端长图请运行 --mode pdf / --mode all）。")
+        elif info["capabilities"]["mobile_png"]:
+            print("结论：[OK] 环境已就绪，可直接运行 build_doc.py 生成 Markdown / 离线 HTML / A4 PDF 与移动端长图 PNG。")
+        else:
+            print("结论：[OK-PARTIAL] 仅检测到 WeasyPrint，可导出 A4 PDF；如需生成移动端长图 PNG 或运行 verify_layout.py，请补装 Chrome 或 Playwright。")
     else:
-        print("结论：[BLOCKED] 缺少 Python >= 3.10 或可用 PDF 渲染引擎，请按上方提示切换/安装后重试。")
+        if mode == "html":
+            print("结论：[BLOCKED] 缺少 Python >= 3.10，请按上方提示切换后重试。")
+        else:
+            print("结论：[BLOCKED] 缺少 Python >= 3.10 或可用 PDF 渲染引擎，请按上方提示切换/安装后重试。")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="检查 formal-doc-studio 运行所需的 Python 环境、PDF 引擎与可选依赖包。")
     parser.add_argument("--json", action="store_true", help="输出 JSON 格式诊断结果")
+    parser.add_argument(
+        "--mode",
+        choices=("html", "pdf", "all"),
+        default="pdf",
+        help="检测模式：html 仅校验 Python >= 3.10；pdf/all 额外检测 PDF 渲染引擎（默认 pdf）",
+    )
     parser.add_argument(
         "--engine",
         choices=("auto", "chrome", "weasyprint", "playwright"),
@@ -256,7 +299,7 @@ def main() -> int:
         help="期望检测的 PDF 渲染引擎（默认 auto）",
     )
     args = parser.parse_args()
-    info = inspect_environment(args.engine)
+    info = inspect_environment(args.engine, mode=args.mode)
     if args.json:
         print(json.dumps(info, ensure_ascii=False, indent=2))
     else:

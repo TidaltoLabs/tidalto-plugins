@@ -1,4 +1,5 @@
 {
+  "preset": "spec",
   "theme": "mono-print",
   "meta": {
     "kicker": "服务器与存储资源规格需求报告（黑白印刷样板）",

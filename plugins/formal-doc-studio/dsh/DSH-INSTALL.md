@@ -57,7 +57,7 @@ cp -R plugins/formal-doc-studio/dsh/templates/* .agents/templates/
 
 ## 注意事项
 
-1. **运行环境前提**：本地导出 PDF 前请先运行 `python3 skills/formal-doc-studio/scripts/check_env.py`，确保 Python `>= 3.10` 且已安装 Chrome / Chromium / Edge（或 `weasyprint` / `playwright`）。
+1. **运行环境前提**：仅输出 Markdown 与离线 HTML 时只需 Python `>= 3.10`（`check_env.py --mode html`）；需要导出 A4 PDF、移动端长图 PNG 或运行 `verify_layout.py` 前请运行 `python3 skills/formal-doc-studio/scripts/check_env.py --mode pdf`（Chrome / Playwright 均支持全能力；`weasyprint` 仅支持 PDF）。
 2. **技能目录必须扁平**：`skills/<name>/SKILL.md`，DSH 不递归嵌套。
 3. **frontmatter 方言**：DSH 用 `whenToUse`（camelCase），Claude 用 `when_to_use`。本仓库的技能只写 `name` + `description`，两边都兼容；bundle 的 provider 会把 `whenToUse` 透传给宿主。
 4. **不要依赖宿主根变量**：DSH 不在 `SKILL.md` 正文里展开 `${PLUGIN_ROOT}`，技能内资源请用相对路径（bundle 内由 resourceBase 解析，零安装由目录约定解析）。

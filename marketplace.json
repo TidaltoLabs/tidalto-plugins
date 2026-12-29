@@ -34,20 +34,24 @@
     {
       "name": "formal-doc-studio",
       "source": "./plugins/formal-doc-studio/zcode",
-      "description": "严肃、保守、严谨的正式技术规划书与资源规格汇报编排套件（navy-gold / mono-print 双主题），内建 Python 环境/依赖检查，同源产出 Markdown 与 A4 竖版 PDF。",
+      "description": "严肃正式文档多载体编排套件（5 套主题 × 3 原型）：单一 JSON/YAML 真源按需产出 Markdown、双轨/无分页离线 HTML、A4 竖横版 PDF 与移动端窄屏长图 PNG，内置环境检查及 6 项 DOM/SVG 门禁。",
       "description_i18n": {
-        "en": "A serious, conservative, and rigorous formal document studio (navy-gold / mono-print themes) with Python environment diagnostics, generating synchronized Markdown and A4 portrait PDF.",
-        "zh-CN": "严肃、保守、严谨的正式技术规划书与资源规格汇报编排套件（navy-gold / mono-print 双主题），内建 Python 环境/依赖检查，同源产出 Markdown 与 A4 竖版 PDF。"
+        "en": "Serious formal document studio (5 themes × 3 presets) compiling single-source JSON/YAML into Markdown, paginated/continuous offline HTML, portrait/landscape A4 PDF, and mobile long-image PNG (390px@2x) with 6 automated DOM/SVG layout gates.",
+        "zh-CN": "严肃正式文档多载体编排套件（5 套主题 × 3 原型）：单一 JSON/YAML 真源按需产出 Markdown、双轨/无分页离线 HTML、A4 竖横版 PDF 与移动端窄屏长图 PNG，内置环境检查及 6 项 DOM/SVG 门禁。"
       },
-      "version": "0.1.0",
+      "version": "0.2.0",
       "icon": "https://raw.githubusercontent.com/TidaltoLabs/tidalto-plugins/main/packages/formal-doc-studio/logos/logo.png",
       "category": "productivity",
       "tags": [
         "documentation",
         "pdf",
+        "html",
         "markdown",
+        "mobile-png",
         "proposal",
         "specification",
+        "tech-spec",
+        "formal-report",
         "print-layout"
       ],
       "displayName": "Formal Doc Studio"

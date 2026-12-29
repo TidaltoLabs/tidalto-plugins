@@ -1,78 +1,82 @@
-# 视觉令牌、文风红线、四道门禁与视觉验收规范
+# 视觉令牌、五套主题、多渲染形态与门禁验收手册
 
-本参考手册配套 [SKILL.md](../SKILL.md)，定义 `formal-doc-studio` 两套内置主题的视觉规范、写作克制准则、内建校验门禁与 PDF 逐页审阅要点。
+本参考手册配套 [SKILL.md](../SKILL.md)，定义 `formal-doc-studio` v0.2.0 的 5 套严肃出版主题令牌、无分页流式网页与移动端窄屏长图规范、`tech-spec` 积木契约、桌面/移动双套 SVG 规约及 6 项 DOM/SVG 自动化门禁。
 
 ---
 
-## 一、双主题视觉令牌
+## 一、五套严肃出版主题令牌（Theme，全部零外链字体）
 
-### 1. `navy-gold`（藏蓝细金正式立项与治理规划风）
+| 主题 ID | 中文定位 | 主色 / 辅色 / 强调 | 画布 / 纸面 | 标题字体栈 | 参考体系与适用场景 |
+|---|---|---|---|---|---|
+| `navy-gold` | 藏蓝细金 | `#0B2545` / `#1E40AF` / `#0F766E`（细金 `#B8860B`） | `#F1F5F9` / `#FFFFFF` | 无衬线 | 央国企立项规划、年度治理方案、合同实施计划 |
+| `mono-print` | 黑白印刷 | `#111827` / `#374151` / `#4B5563` | `#F3F4F6` / `#FFFFFF` | 无衬线 | 服务器规格报告、基线审计底稿、激光黑白打印（零彩色依赖） |
+| `warm-editorial` | 暖纸衬线 | `#034641` / `#1F4E5F` / `#3B6E48`（暖石 `#8B7E6A`） | `#EFECE6` / `#FBFBFA` | 系统宋体衬线 | 对标 McKinsey/BCG & Tufte CSS；白皮书、战略研判、高管备忘录（打印自动转纯白底省墨） |
+| `gov-slate` | 政务青灰 | `#0B0C0C` / `#005EA2` / `#00703C` | `#F3F2F1` / `#FFFFFF` | 无衬线 | 对标 GOV.UK & USWDS；WCAG AAA 高对比，政策简报、安全合规审计、标准解读 |
+| `crimson-official` | 绛红典雅 | `#8B1A1A` / `#1C1917` / `#4A5568`（暗金 `#B45309`） | `#F4F0EE` / `#FFFFFF` | 系统宋体衬线 | 政企正式汇报、项目结项验收书、专项评审意见书（双红线抬头） |
 
-| 令牌 | 取值 | 用途 |
+> 5 套主题通过 CSS 变量驱动，可与 3 种原型（`plan` / `spec` / `tech-spec`）任意正交组合；系统衬线栈为 `"Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, serif`。
+
+---
+
+## 二、五种输出与渲染形态规范
+
+| 形态 | 触发参数 | 核心排版特征 |
 |---|---|---|
-| 主色（Primary） | `#0B2545` | 封面顶部粗线、章节标题、表头底色、主架构顶栏 |
-| 辅色（Secondary） | `#1E40AF` | 章节导引标签、二线卡片顶条、次级柱图 |
-| 专业强调色（Accent Teal） | `#0F766E` | 设计目标框、交付物面板、第三阶段甘特与条图 |
-| 细金装饰（Accent Gold） | `#B8860B` | 封面与页眉细金双线、验收标准左侧标条、累计曲线 |
-| 正文墨色 / 次要灰 | `#0F172A` / `#475569` | 正文与辅助注释，保证印刷对比度 `>= 7:1` |
-| 页面规格 | `A4 portrait`（`210mm × 297mm`） | 边距 `14.5mm 13.5mm 14mm 14.5mm`；封面无页眉页脚 |
-| 字体栈 | `"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif` | 跨 macOS / Windows 中文无豆腐块 |
+| **1. 同源 Markdown** | `--out-md` | 纯文本审阅底稿，零平台专有语法，数字与锚点同 HTML/PDF/长图严格一致 |
+| **2. 分页双轨 HTML** | `--out-html --html-layout paginated`（默认） | 桌面 `.page` 白卡（`max-width: 960px`）+ `224px` Sticky 目录 + ScrollSpy + 打印按钮；`@media print` 自动切回 A4 紧凑印刷（`7.5–8.1pt`），补齐 `thead` 重复表头与 `tr { break-inside: avoid; }` |
+| **3. 无分页流式 HTML** | `--out-html --html-layout web` | 单张连续长画布 `.web-article`（无卡片阴影断层）、顶部固定 `3px` 阅读进度条、`plan` 目录页码自动转为可点击章内跳转链接；按 `Cmd+P` 依然自动按章分页还原 A4 印刷 |
+| **4. A4 竖/横版 PDF** | `--out-pdf --orientation portrait\|landscape` | 首选无头 Chrome（回退 `weasyprint` / `playwright`）；横版适合宽矩阵规格表，若配置 `checks.expected_pages_landscape` 则精确校验页数 |
+| **5. 移动端窄屏长图 PNG** | `--out-mobile-png`（+ 可选 `--out-mobile-html`） | 默认 CSS 宽 `390px` × `DPR 2.0` → **`780px` 宽高清 PNG**（落在微信免糊压缩甜点区 `750–828px`）；`>= 4` 列宽表自动渲染为 `.mob-rec-card` 键值信息卡；全部 SVG 自动切至 `viewBox="0 0 360 H"` 纵向版；`--mobile-split auto` 在总高 `> 4800px` 时自动按章切分为 `<stem>_01.png, 02.png...` 并附微页标 |
 
-### 2. `mono-print`（黑白印刷严肃规格汇报风）
-
-| 令牌 | 取值 | 用途 |
-|---|---|---|
-| 主墨色 | `#111827` | 抬头粗线、表头底色、主强调数字 |
-| 次墨色 / 边框 | `#374151` / `#9CA3AF` | 二级标题、表格外框与页眉页脚分隔线 |
-| 斑马纹 / 强调浅灰 | `#F3F4F6` / `#E5E7EB` | 偶数行底纹、总计行、提示框底色 |
-| 页面规格 | `A4 portrait`（`210mm × 297mm`） | 边距 `13.5mm 12.5mm 13.5mm 13.5mm`；首页无页眉 |
-| 印刷准则 | 零彩色依赖 | 全部状态用边框实虚、粗体文字标签与灰度阶梯表达，黑白激光打印零信息损失 |
+> `@media screen` 硬字号底线：正文 `15px`（`line-height: 1.65`）、章节大标题 `21px`、`h3 15px`、标准表 `13.5px`、紧凑表 `13px`、表内 `code 12px`、所有徽章/图注/页脚严格 `>= 12px`；深色表头内 `code` 采用半透明白底白字细边框。
 
 ---
 
-## 二、严肃、保守、严谨的写作红线
+## 三、`tech-spec` 声明式章节积木契约
 
-1. **中性陈述优先**：区分「已实测投产」「初版框架搭通」「待外部条件满足后触发」三种状态，禁止把未验收或受外部依赖卡住的事项写成「已完成闭环」。
-2. **数据与口径透明**：凡引用统计比率，尽量附带样本基数、统计周期与适用边界；时间轴无重叠时显式标注「横断面关联，非纵向因果」。
-3. **术语统一一致**：同一概念全文只用一个正式名称；禁用口语简称、宣传口号、内部研发代号与未授权的外部商业术语。
-4. **明确边界与不含项**：工作量估算须写明折算口径（如 `1 人月 = 21.75 人天`）以及不包含项（硬件采购、第三方测试、客户侧或外部系统改造等）。
-5. **合规零泄露**：正文、表格、SVG、代码注释及隐藏 HTML 属性中严禁写入明文密码、API Key、私钥、真实个人敏感隐私或内网实机地址。
-
----
-
-## 三、四道程序化强门禁说明
-
-`build_doc.py` 内建 `validate_all()`，按以下顺序校验并在任一失败时退出非零码：
-
-1. **多向算术一致性**：
-   - `navy-gold` 模式校验每项里程碑 `sum(tasks.pm) == milestone.pm_total == sum(milestone.roles)`，并校验 `sum(milestones) == sum(pillars) == sum(roles) == sum(quarters)`；
-   - `mono-print` 模式校验每组资源/规格小计与汇总行一致（当数据含 `groups` 与 `totals` 校验字段时）。
-2. **锚点双端互印证**：将 `checks.required_anchors`（及全部里程碑、子任务、协同项、KPI 编号）逐一检查是否同时出现在生成后的 Markdown 与 HTML 源码中。
-3. **禁用词与正则拦截**：
-   - `checks.forbidden_literals`：字面量零命中（凭据词、敏感业务词、无报价模式金额词等）；
-   - `checks.forbidden_regex`：正则零命中（去除 HTML 标签属性后扫描纯文本，防止 CSS/SVG 标识符误报）。
-4. **PDF 实际页数精确断言**：优先使用 `pypdf` 读取页数，未安装时使用正则 `/Type\s*/Page(?![sA-Za-z])` 统计；若 JSON 配置了 `checks.expected_pages > 0`，不一致即报错终止。
+`sections` 数组每项自动生成独立章节与左侧目录锚点，支持：
+- `lead_box`（`label`, `text`）、`paragraph`（`text`）
+- `kpi_strip`（`items: [{ label, value, note }]`）
+- `formula_box`（`label`, `formula`, `note`）
+- `table`（`title`, `headers`, `col_widths`, `aligns`, `compact`, `rows`）：支持反引号 `` `code` `` 及徽章对象 `{ "pill": "...", "kind": "st|dec|prio", "tone": "ok|warn|info|neutral" }`；移动端 `>= 4` 列自动转为键值信息卡
+- `cards_2col` / `cards_3col`（`cards: [{ title, tone, body, items }]`）
+- `callout`（`tone: warn|info|ok`, `title`, `text`）
+- `list`（`title`, `items`）
+- `svg`（`kind: pipeline|compare|architecture|gantt|workload|raw`）：`raw` 严格拦截 `<script>`、`<foreignObject>`、`on*=` 与 `javascript:`
 
 ---
 
-## 四、内联矢量 SVG 排版防重叠准则
+## 四、桌面与移动端双套 SVG 硬规约
 
-- **固定 `viewBox="0 0 760 H"`**，外层容器设置 `width: 100%; height: auto;`，避免打印缩放模糊。
-- **文本防撞三件套**：
-  1. 交叉在折线/箭头上的说明文字统一加 `#FFFFFF` 或 `#F8FAFC` 圆角衬底矩形；
-  2. 柱状图高度充足时将当期数值放**柱内顶居中白字**，把累计折线数值徽标留于柱顶外部，彻底避免柱值与折线标签叠压；
-  3. 图例固定置于独立底栏区域，与坐标轴留足 `>= 18px` 垂直间距。
+- **桌面 SVG**：统一 `viewBox="0 0 820 H"`，全部 `<text>` 显式 `font-size >= 11`；
+  - `svg_architecture`：完整展示最多 5 条 bullets 不截断，动态计算卡片高度，2×2 双行排布时最底行正交连至底座零悬空；
+  - `svg_workload_dual` / `svg_compare`：上下堆叠全宽 + 独立图例行 + 数值右列对齐；
+  - `svg_pipeline`：蛇形正交零交叉箭头。
+- **移动端 SVG**：统一 `viewBox="0 0 360 H"`，全部 `<text>` 显式 `font-size >= 11`（`2×` DPR 实测 `22–24px` 物理像素），纵向单列堆叠与双行进度/对比条，超长说明自动双行折行。
 
 ---
 
-## 五、PDF 逐页视觉验收清单
+## 五、编译期门禁与 6 项 DOM/SVG 自动化验收
+
+### 编译期（`build_doc.py`）
+1. **门禁 1**：`plan` 多向算术一致 / `spec` & `tech-spec` 结构完整；
+2. **门禁 2**：`required_anchors` 在 Markdown 与 HTML 中 100% 互印证；
+3. **门禁 3**：`forbidden_literals` 与 `forbidden_regex` 零命中；
+4. **门禁 4A（桌面 + 移动 HTML）**：零外链（`<link>/<script>/<img>/url()`）、全部 `<a href="#id">` 锚点全命中、SVG 数量与 `<text font-size >= 11>` 扫描；
+5. **门禁 4B（PDF）**：竖版断言 `checks.expected_pages`，横版若配置 `checks.expected_pages_landscape > 0` 则精确断言。
+
+### 浏览器机验（`verify_layout.py --mode desktop|mobile`）
+1. 整页 `scrollWidth <= innerWidth`；
+2. 全部表格 `right <= 容器内容右边界` 且 `.tbl-wrap` 零横向溢出；
+3. 全部徽章/状态标签零溢格；
+4. 常规文本 computed `fontSize >= 12px`（`code >= 11.5px`）；
+5. 全部内联 SVG `<text>` 实测缩放像素 `>= 11px` 且不越出所属 `<svg>`；
+6. **同张 SVG 内任意两段可见 `<text>` 包围盒零重叠碰撞**（内缩 `1.5px` 容差排除抗锯齿边缘）。
 
 ```text
-[ ] 第 1 页：封面/抬头大气均衡，标题折行合理，元信息表无孤字断行
-[ ] 目录页：点线对齐整齐，全部章节与里程碑页码同实际 PDF 页码 100% 吻合
-[ ] 正文/里程碑页：无跨页孤行，六要素板块完整，底部留白与页脚间距协调
-[ ] 表格：表头无单字断行（必要时调宽或显式换行），数字列右对齐、编号列居中
-[ ] 图表 SVG：线条锐利、无截断、无标签压线或相互遮挡
-[ ] 末页：含明确收束/结语，无意外溢出 1–2 行形成的空白尾页
-[ ] 黑白打印检查（mono-print）：纯灰度下仍能清晰区分表头、合计行、重点提示与普通行
+[ ] 桌面 HTML（paginated 或 web）通过 verify_layout.py --mode desktop 全部 6 项指标
+[ ] 移动端 HTML 通过 verify_layout.py --mode mobile 全部 6 项指标
+[ ] 移动端 PNG 宽 780px（390px@2x），无面条表、无蚂蚁字、微信直看清晰
+[ ] A4 PDF 竖版/横版跨页长表表头正常重复、无单元格截断、无孤页溢出
+[ ] 5 套主题对比度清晰，无营销词、无凭据、无内部代号、无外链
 ```

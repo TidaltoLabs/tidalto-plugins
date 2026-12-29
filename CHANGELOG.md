@@ -2,7 +2,7 @@
 title: tidalto-plugins 市场变更记录
 type: changelog
 status: active
-updated: 2026-12-28
+updated: 2026-12-30
 ---
 
 # CHANGELOG
@@ -12,6 +12,10 @@ updated: 2026-12-28
 ---
 
 ## [Unreleased]
+
+### 变更
+
+- **`formal-doc-studio` 升级至 v0.2.0**：支持单一 JSON/YAML 数据真源按需组合输出 **Markdown / 分页双轨或无分页流式离线 HTML / A4 竖横版 PDF / 移动端窄屏长图 PNG（`390px@2x`）**；扩充至 **5 套严肃出版主题**（`navy-gold`、`mono-print`、`warm-editorial`、`gov-slate`、`crimson-official`）× **3 种原型**（`plan`、`spec`、`tech-spec`）；升级桌面 `820px` + 移动 `360px` 双套 SVG；修复跨页表头重复与双行架构图连线；新增自适应门禁 4A/4B 与 6 项 DOM/SVG 门禁脚本 `verify_layout.py`（含 SVG 文本碰撞检测与 `--mode mobile`）；同步全部 7 个宿主清单与 3 份市场清单。详情见 [packages/formal-doc-studio/CHANGELOG.md](packages/formal-doc-studio/CHANGELOG.md)
 
 ### 新增
 

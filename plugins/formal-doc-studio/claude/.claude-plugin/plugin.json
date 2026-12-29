@@ -1,7 +1,7 @@
 {
   "name": "formal-doc-studio",
-  "version": "0.1.0",
-  "description": "严肃、保守、严谨的正式技术规划书与资源规格汇报编排套件：内建 Python 环境/PDF 引擎/依赖包检查与双主题模板，同源产出 Markdown 与 A4 竖版 PDF。",
+  "version": "0.2.0",
+  "description": "严肃正式文档多载体编排套件（5 套主题 × 3 原型）：单一 JSON/YAML 真源按需产出 Markdown、双轨/无分页离线 HTML、A4 竖横版 PDF 与移动端窄屏长图 PNG，内置环境检查及 6 项 DOM/SVG 门禁。",
   "icon": "./logos/logo.png",
   "author": { "name": "TidaltoLabs" },
   "license": "MIT"

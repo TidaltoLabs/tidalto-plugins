@@ -2,13 +2,13 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "formal-doc-studio",
   "displayName": "Formal Doc Studio",
-  "version": "0.1.0",
-  "description": "严肃、保守、严谨的正式技术规划书与资源规格汇报编排套件：内建 Python 环境/PDF 引擎/依赖包检查与双主题模板（藏蓝细金立项规划 + 黑白印刷规格报告），同源产出 Markdown 与 A4 竖版 PDF。",
+  "version": "0.2.0",
+  "description": "严肃正式文档多载体编排套件（5 套主题 × 3 原型）：单一 JSON/YAML 真源按需产出 Markdown、双轨/无分页离线 HTML、A4 竖横版 PDF 与移动端窄屏长图 PNG，内置环境检查及 6 项 DOM/SVG 门禁。",
   "logo": "logos/logo.svg",
   "suggestedPrompts": [
-    "先用 formal-doc-studio 检查本地 Python 环境、PDF 渲染引擎和可选依赖包",
-    "用 navy-gold 主题起草一份正式年度项目技术规划书并同源导出 Markdown 与 PDF",
-    "用 mono-print 黑白印刷主题生成一份多档位服务器资源规格汇报"
+    "先用 formal-doc-studio 检查离线 HTML 或 PDF/移动端长图渲染环境（--mode html / --mode pdf）",
+    "用 tech-spec 原型和 warm-editorial 暖纸衬线主题生成无分页流式网页 HTML 与 390px@2x 手机长图",
+    "用 gov-slate 或 crimson-official 主题生成正式报告并导出 A4 竖版/横版 PDF"
   ],
   "author": {
     "name": "TidaltoLabs",
@@ -20,9 +20,12 @@
   "keywords": [
     "documentation",
     "pdf",
+    "html",
     "markdown",
+    "mobile-png",
     "proposal",
     "specification",
+    "tech-spec",
     "formal-report",
     "print-layout"
   ]

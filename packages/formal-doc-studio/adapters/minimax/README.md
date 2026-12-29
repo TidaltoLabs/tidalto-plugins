@@ -18,10 +18,11 @@
 
 ## 运行环境前提
 
-本插件的 PDF 编译需在本地具备 Python `>= 3.10` 与 Google Chrome / Chromium / Microsoft Edge（或备选 `weasyprint` / `playwright`）。使用前先执行零依赖自检脚本查看检测结果与环境切换/安装命令：
+本插件仅输出 Markdown 与离线 HTML 时只需 Python `>= 3.10`（零浏览器依赖）；需要导出 A4 PDF、移动端窄屏长图 PNG 或运行 `verify_layout.py` 时需本地具备 Google Chrome / Chromium / Microsoft Edge 或 `playwright`（`weasyprint` 仅支持 PDF）。使用前先执行自检脚本：
 
 ```bash
-python3 skills/formal-doc-studio/scripts/check_env.py
+python3 skills/formal-doc-studio/scripts/check_env.py --mode html   # 离线 HTML / MD
+python3 skills/formal-doc-studio/scripts/check_env.py --mode pdf    # PDF / 自动化验收
 ```
 
 ## 从 Git 仓库导入（客户端入口）

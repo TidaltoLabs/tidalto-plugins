@@ -2,15 +2,15 @@
   "schemaVersion": 1,
   "name": "formal-doc-studio",
   "displayName": "Formal Doc Studio",
-  "version": "0.1.0",
-  "description": "A formal, conservative, and rigorous technical proposal and resource specification studio that compiles a single JSON source into synchronized Markdown and print-ready A4 portrait PDF, with built-in Python environment and dependency diagnostics.",
+  "version": "0.2.0",
+  "description": "A formal, conservative, and rigorous document studio (5 themes × 3 presets) compiling a single JSON/YAML source into Markdown, paginated or continuous offline HTML, portrait/landscape A4 PDF, and mobile long-image PNG (390px@2x) with 6 automated DOM/SVG layout gates.",
   "author": "TidaltoLabs",
   "icon": "icon.png",
   "category": "Productivity",
   "exampleQueries": [
-    "Check my local Python runtime, PDF rendering engine, and optional dependencies with formal-doc-studio",
-    "Scaffold a navy-gold formal annual technical proposal and build synchronized Markdown and A4 PDF",
-    "Generate a mono-print hardware resource specification report ready for monochrome laser printing"
+    "Check my local Python runtime for offline HTML (--mode html) or PDF/mobile-png (--mode pdf) with formal-doc-studio",
+    "Generate a warm-editorial tech-spec report as a continuous web HTML and a 390px@2x mobile long-image PNG",
+    "Produce a gov-slate or crimson-official formal report and verify all 6 DOM/SVG layout gates"
   ],
   "apps": [],
   "mcpServers": [],
