@@ -1,0 +1,29 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "brand-kit-maker",
+  "displayName": "Brand Kit Maker",
+  "version": "0.2.0",
+  "description": "从品牌需求和设计讨论出发，定稿 Logo、配色、文案与字体，并跨平台导出完整站点品牌套件（PNG / ICO / 字图 / 组合图 / README，支持 Python Pillow 与 PowerShell 7）。",
+  "logo": "logos/logo.svg",
+  "suggestedPrompts": [
+    "帮我从品牌需求开始，讨论 Logo、配色、文案和字体，并制作完整的站点品牌套件",
+    "基于我现有的透明 Logo PNG，使用 brand-kit-maker 生成深浅双底预览样张",
+    "用 python3 scripts/export_brand_kit.py 按定稿 brand.json 导出完整站点素材包"
+  ],
+  "author": {
+    "name": "TidaltoLabs",
+    "url": "https://github.com/TidaltoLabs"
+  },
+  "homepage": "https://github.com/TidaltoLabs/tidalto-plugins/tree/main/packages/brand-kit-maker",
+  "repository": "https://github.com/TidaltoLabs/tidalto-plugins",
+  "license": "MIT",
+  "keywords": [
+    "branding",
+    "logo",
+    "design",
+    "brand-kit",
+    "typography",
+    "favicon",
+    "cross-platform"
+  ]
+}

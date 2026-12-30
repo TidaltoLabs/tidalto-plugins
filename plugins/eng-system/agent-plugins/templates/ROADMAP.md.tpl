@@ -41,7 +41,7 @@ related:
 
 ## 三、生效决策与止损索引
 
-仅保留当前生效或近期被取代的决策摘要；高代价决策、Re-baseline 与止损条件（Kill Criteria）独立成文见 `docs/decisions/`。
+仅保留当前生效或近期被取代的决策摘要；高代价决策、Re-baseline 与止损条件（Kill Criteria）独立成文见 `docs/decisions/`。大型跨模块变更若经 `docs/rfcs/RFC-<NNNN>` 定稿且已写透取舍与止损条件，可直接在本表索引 `[[RFC-<NNNN>-<slug>]]`，无需重复另建内容雷同的 `D<N>`。
 
 | # | 决策 / 止损条件摘要 | 状态 |
 |---|---|---|

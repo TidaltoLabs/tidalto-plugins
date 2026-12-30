@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "formal-doc-studio",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "严肃正式文档多载体编排套件（5 套主题 × 3 原型）：单一 JSON/YAML 真源按需产出 Markdown、双轨/无分页离线 HTML、A4 竖横版 PDF 与移动端窄屏长图 PNG，内置环境检查及 6 项 DOM/SVG 门禁。",
   "author": {
     "name": "TidaltoLabs"

@@ -1,7 +1,7 @@
 {
   "name": "eng-system-dsh",
   "description": "DeepSeek Harness bundle for the eng-system closed-loop engineering skill suite: eight skills (bootstrap / research / decision / architecture / milestone / eval / audit, plus orchestrated entry routing) registered as one bundled skill provider.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "icon": "./logos/logo.svg",
   "license": "MIT",
   "author": {

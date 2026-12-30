@@ -9,7 +9,7 @@
 
 **严肃正式文档编排套件 · 单一真源多载体按需同出 × 5 主题 × 3 原型 × 6 项 DOM/SVG 门禁**
 
-[![Version](https://img.shields.io/badge/version-v0.2.0-0EA5E9)](https://github.com/TidaltoLabs/tidalto-plugins/blob/main/packages/formal-doc-studio/VERSION)
+[![Version](https://img.shields.io/badge/version-v0.3.0-0EA5E9)](https://github.com/TidaltoLabs/tidalto-plugins/blob/main/packages/formal-doc-studio/VERSION)
 [![Agent Plugins](https://img.shields.io/badge/Agent_Plugins-1.0.0-334155)](https://agent-plugins.org/schemas/1.0.0/plugin.schema.json)
 [![Antigravity Plugin](https://img.shields.io/badge/Antigravity_Plugin-v1-334155)](https://antigravity.google/schemas/v1/plugin.json)
 [![Bundle](https://img.shields.io/badge/skills-1_%7C_templates_4-10B981)](#目录结构多插件仓内)
@@ -111,13 +111,13 @@ python3 skills/formal-doc-studio/scripts/verify_layout.py --html ./my-arch/repor
 | **Claude Code** | `.claude-plugin/marketplace.json` | `claude plugin marketplace add TidaltoLabs/tidalto-plugins` → `claude plugin install formal-doc-studio@tidalto-plugins`（会话内用 `/plugin ...` 同样可用） |
 | **Codex CLI** | `.agents/plugins/marketplace.json` | `codex plugin marketplace add TidaltoLabs/tidalto-plugins` → `codex plugin add formal-doc-studio@tidalto-plugins` |
 | **ZCode** | `.claude-plugin/marketplace.json`（优先）与根 `marketplace.json` | 插件市场 → 添加 → 添加插件市场 → 填 `TidaltoLabs/tidalto-plugins`（**仅 UI 入口，无 CLI**） |
-| **Qoder** | 无（发布中心审核制，不读取 GitHub 市场清单） | 本地导入构建产出的 `plugins/formal-doc-studio/formal-doc-studio-0.2.0-qoder.zip`（顶层含 `.qoder-plugin/plugin.json`）；公开市场上架后可直接搜索 `formal-doc-studio` 安装 |
+| **Qoder** | 无（发布中心审核制，不读取 GitHub 市场清单） | 本地导入构建产出的 `plugins/formal-doc-studio/formal-doc-studio-0.3.0-qoder.zip`（顶层含 `.qoder-plugin/plugin.json`）；公开市场上架后可直接搜索 `formal-doc-studio` 安装 |
 | **MiniMax Code** | `.agents/plugins/marketplace.json`（「添加插件市场」入口读取）；官方市场经飞书投稿审核 | 「从 Git 仓库导入」须指向产物子目录 `.../tree/main/plugins/formal-doc-studio/minimax`（填仓库根会失败）；也可复制 `plugins/formal-doc-studio/minimax/` 到 `~/.minimax/plugins/formal-doc-studio/`；官方市场上架后可在插件市场搜索 `formal-doc-studio` 安装 |
 | **Cursor / Copilot** | 同 Codex（Agent Plugins 1.0） | 插件面板添加 `TidaltoLabs/tidalto-plugins` |
 | **Antigravity** | 暂未上架市场 | CLI 从 GitHub 子目录安装：`agy plugin install https://github.com/TidaltoLabs/tidalto-plugins/tree/main/plugins/formal-doc-studio/antigravity`（安装后 App / IDE 自动同步；也可复制 `plugins/formal-doc-studio/antigravity/` 到 `~/.gemini/config/plugins/formal-doc-studio/` 或业务项目 `.agents/plugins/formal-doc-studio/`） |
 | **DSH** | 暂未上架市场 | bundle 安装：`dsh plugin --profile web add "git+https://github.com/TidaltoLabs/tidalto-plugins.git#main&path:plugins/formal-doc-studio/dsh"`（或本地仓库路径）；零安装见 [adapters/dsh/README.md](adapters/dsh/README.md) |
 
-> 各清单指向对应宿主目录：Claude → `plugins/formal-doc-studio/claude/`，Codex/Cursor/Copilot → `plugins/formal-doc-studio/agent-plugins/`，ZCode → `plugins/formal-doc-studio/zcode/`，Qoder → `plugins/formal-doc-studio/qoder/`（另附 `formal-doc-studio-0.2.0-qoder.zip`），MiniMax Code → `plugins/formal-doc-studio/minimax/`（另附 `formal-doc-studio-0.2.0-minimax.zip`）；Antigravity 直接指向 `plugins/formal-doc-studio/antigravity/`（**不要传仓库根 URL**，否则 `agy` 会触发 `plugins/` 批量扫描）。
+> 各清单指向对应宿主目录：Claude → `plugins/formal-doc-studio/claude/`，Codex/Cursor/Copilot → `plugins/formal-doc-studio/agent-plugins/`，ZCode → `plugins/formal-doc-studio/zcode/`，Qoder → `plugins/formal-doc-studio/qoder/`（另附 `formal-doc-studio-0.3.0-qoder.zip`），MiniMax Code → `plugins/formal-doc-studio/minimax/`（另附 `formal-doc-studio-0.3.0-minimax.zip`）；Antigravity 直接指向 `plugins/formal-doc-studio/antigravity/`（**不要传仓库根 URL**，否则 `agy` 会触发 `plugins/` 批量扫描）。
 
 > **更新机制因宿主而异**：Claude Code / ZCode / Codex / DSH 均统一按 SemVer 版本号更新（随 `packages/formal-doc-studio/VERSION` 升号），Qoder 本地 ZIP 安装需在新版本构建后重新导入，MiniMax Code 本地副本同理需重新复制（官方市场上架后随 SemVer 自动更新）；Antigravity 的 GitHub URL 安装为一次性 clone 落盘，不会自动检查远端更新，升级需重新执行一次 `agy plugin install`（覆盖安装，保留启用/禁用状态）；DSH 市场收录前用 git 安装请固定 commit 或分支。
 
@@ -125,7 +125,7 @@ python3 skills/formal-doc-studio/scripts/verify_layout.py --html ./my-arch/repor
 
 Qoder 公开市场采用**发布中心审核制**，不读取 GitHub 仓库的市场清单，因此不走「添加插件市场」路径，而是使用构建产物安装或提审：
 
-1. **获取 ZIP**：运行 `./scripts/build.sh` 后，`plugins/formal-doc-studio/` 下会生成 `formal-doc-studio-0.2.0-qoder.zip`——顶层直接包含 `.qoder-plugin/plugin.json` 与 `skills/`、`templates/` 等组件目录（需本机有 `zip` 命令；缺失时构建会提示并跳过打包）
+1. **获取 ZIP**：运行 `./scripts/build.sh` 后，`plugins/formal-doc-studio/` 下会生成 `formal-doc-studio-0.3.0-qoder.zip`——顶层直接包含 `.qoder-plugin/plugin.json` 与 `skills/`、`templates/` 等组件目录（由 Python 标准库确定性打包，无需外部 `zip` 命令）
 2. **本地安装**：将 ZIP 作为本地插件导入 Qoder，安装到用户级插件缓存（默认 `~/.qoder/plugins/cache/local/formal-doc-studio/<version>/`；Qoder CN 为 `~/.qoder-cn/plugins/cache/local/...`）
 3. **生效验证**：重启 Qoder（或先在插件列表确认版本），新开会话用触发语验证——如「先用 formal-doc-studio 检查本地 Python 环境和 PDF 渲染引擎」或「用 navy-gold 主题起草一份正式年度技术规划书并导出 PDF」
 4. **升级**：新版本构建后重新导入同名 ZIP，新旧版本按版本目录并存并启用新版本
@@ -153,7 +153,7 @@ MiniMax Code 客户端有三种接入方式，**填的位置不同、客户端�
 
 > `qoder/`、`zcode/`、`antigravity/`、`dsh/` 是其他宿主的私有包格式，MiniMax Code 无法识别，不要拿它们的地址去导入。
 
-1. **构建产物**：运行 `./scripts/build.sh` 后得到 `plugins/formal-doc-studio/minimax/`（官方包，根含 `.minimax-plugin/plugin.json` 与 `icon.png`）与 `plugins/formal-doc-studio/formal-doc-studio-0.2.0-minimax.zip`（投稿用，ZIP 顶层直接是 `.minimax-plugin/`）
+1. **构建产物**：运行 `./scripts/build.sh` 后得到 `plugins/formal-doc-studio/minimax/`（官方包，根含 `.minimax-plugin/plugin.json` 与 `icon.png`）与 `plugins/formal-doc-studio/formal-doc-studio-0.3.0-minimax.zip`（投稿用，ZIP 顶层直接是 `.minimax-plugin/`）
 2. **生效验证**：新开会话用触发语验证——如「先用 formal-doc-studio 检查本地 Python 环境和 PDF 渲染引擎」或「用 mono-print 主题生成一份硬件资源规格汇报」；运行时技能名形如 `formal-doc-studio:formal-doc-studio`
 3. **升级**：官方市场上架后随 SemVer 更新；「从 Git 仓库导入」按导入时的 commit 取快照，升级需重新导入；本地副本需在新版本构建后重新覆盖复制
 4. **投稿上架**：把同一份 ZIP（或公开仓库的 `plugins/formal-doc-studio/minimax/` 子目录）提交到官方投稿表单，选区域 CN / US、启用端「桌面端」，填写展示名 `Formal Doc Studio`、分类 `Productivity` 与最多 3 条示例 query
@@ -201,7 +201,7 @@ tidalto-plugins/
 ├── packages/formal-doc-studio/       # 唯一手写源
 │   ├── README.md / README_EN.md
 │   ├── CHANGELOG.md
-│   ├── VERSION                       # 版本号单一来源（v0.2.0）
+│   ├── VERSION                       # 版本号单一来源（v0.3.0）
 │   ├── skills/formal-doc-studio/
 │   │   ├── SKILL.md                  # 编排规范、判据、反模式表与自检清单
 │   │   ├── references/style-and-gates.md  # 5 主题视觉令牌、多形态规范、积木契约与 6 项门禁 SOP
@@ -218,8 +218,8 @@ tidalto-plugins/
 │   └── adapters/                     # 7 个宿主的清单与薄适配壳
 ├── plugins/formal-doc-studio/        # 构建产物（由 scripts/build.sh 生成，勿手改）
 │   ├── {agent-plugins,antigravity,claude,dsh,minimax,qoder,zcode}/
-│   ├── formal-doc-studio-0.2.0-minimax.zip
-│   └── formal-doc-studio-0.2.0-qoder.zip
+│   ├── formal-doc-studio-0.3.0-minimax.zip
+│   └── formal-doc-studio-0.3.0-qoder.zip
 └── scripts/build.sh                  # 全量自检 + 构建脚本
 ```
 
@@ -240,4 +240,4 @@ tidalto-plugins/
 
 ---
 
-当前版本 **v0.2.0**（单一来源：[VERSION](VERSION)）· 变更历史见 [CHANGELOG.md](CHANGELOG.md) · License: MIT © TidaltoLabs
+当前版本 **v0.3.0**（单一来源：[VERSION](VERSION)）· 变更历史见 [CHANGELOG.md](CHANGELOG.md) · License: MIT © TidaltoLabs

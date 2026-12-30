@@ -50,7 +50,7 @@ graph TD
 | `eng-bootstrap` | 新项目起步；存量散乱收敛；探索轻量档升档 | 明确「不做什么」与栈约束——答不上 → 先 `eng-research` | 精简顶层热骨架 + 冷热归档约定 |
 | `eng-research` | 外部能力/开源取证；开工前事实核验；结论推翻回写 | 具体断言清单（禁止泛问） | 带四档标注的调研报告 |
 | `eng-decision` | 有明显取舍代价的选型；定义放弃/止损线；推翻旧决策 | 选项、代价、可观测止损/推翻条件 | `D<N>` ADR 文件 |
-| `eng-architecture` | 多模块统一约束；需要可引用的 `C<N>` 与 DDL/接口契约 | 调研结论 + 决策 | `A<N>` 规格与校准节 |
+| `eng-architecture` | 多模块统一约束；需要可引用的 `C<N>` 与 DDL/接口契约；**或 `full` 档大型/模糊跨模块需求立项 `RFC-<NNNN>`** | 调研结论 + 决策（或模糊原始需求） | `A<N>` 规格与校准节；可选 `RFC-<NNNN>` 提案 |
 | `eng-milestone` | 切分设定点、检查并行写权冲突、规划与收口记录 | 上游 `C<N>` + 验收预期 | `M<NN>` 设定点、Shard 与 `base_commit` |
 | `eng-eval` | 设计/执行动态 L1–L4 验证、跑回归测试、独立 Verifier 验真 | 设定点 / `C<N>` / `base_commit` | 机验 Eval 契约、防篡改实测证据或 `evals/E<N>` |
 | `eng-audit` | 文档 ≥10 份；推翻回写后复查；顶层热文档臃肿体检 | 全库文档 | 机械自愈结果 + 逻辑矛盾 `R<N>` 报告 |
@@ -68,6 +68,7 @@ graph TD
 | 外部能力不确定 / 结论被推翻 | `eng-research` |
 | 有重大取舍 / 要写止损放弃条件 | `eng-decision` |
 | 多模块需要统一 `C<N>` 与契约 | `eng-architecture` |
+| 大型/模糊跨模块需求需先收敛边界、硬约束与存量衔接 | `eng-architecture`（可选 `RFC-<NNNN>` 提案模式，见其 §六） |
 | 拆里程碑、检查并行写权冲突 | `eng-milestone` |
 | 写机验门禁 / 跑回归测试 / 独立 Verifier 验真 | `eng-eval` |
 | 文档一致性体检 / 机械自愈 / 冻结基线 | `eng-audit` |
@@ -104,10 +105,10 @@ graph TD
 
 | 档位（`AGENTS.md` `tier`） | 必做 | 禁止 / 可跳过 |
 |---|---|---|
-| **`exploration`（探索验证期）** | 精简 `AGENTS.md`（含 Kill Criteria 与升档线）+ 1–3 条真实 `eng-eval` 探针 | ❌ **锁定轻量档**：禁止提前拆多仓、建全套 M01–M09、做无外部用户的架构纯洁度重构 |
-| 一次性脚本 / 单文件 | 一行决策记录 + 1 条实测验证命令 | 跳过骨架、里程碑、audit |
-| **`tool`（小工具，≤3 里程碑）** | 精简骨架 + `M<NN>` 设定点与 Eval 契约 | 可跳过独立架构规格（单模块时）与 audit 冻结 |
-| **`full`（长期 / 多人 / 多 Agent 并发）** | 完整 8 技能（按需触发，非强制串行） | — |
+| **`exploration`（探索验证期）** | 精简 `AGENTS.md`（含 Kill Criteria 与升档线）+ 1–3 条真实 `eng-eval` 探针 | ❌ **锁定轻量档**：禁止提前拆多仓、建全套 M01–M09、起草 RFC、做无外部用户的架构纯洁度重构 |
+| 一次性脚本 / 单文件 | 一行决策记录 + 1 条实测验证命令 | 跳过骨架、里程碑、RFC、audit |
+| **`tool`（小工具，≤3 里程碑）** | 精简骨架 + `M<NN>` 设定点与 Eval 契约 | 可跳过独立架构规格（单模块时）与 audit 冻结；❌ 禁止起草 RFC |
+| **`full`（长期 / 多人 / 多 Agent 并发）** | 完整 8 技能（按需触发，非强制串行） | 仅在命中 `eng-architecture §6.1` 量级判据时按需推荐启用可选 `docs/rfcs/` |
 
 **探索期合法升档判据（Graduation Criteria，满足任两条即可走 `eng-bootstrap` 入口 D 原地升档）**：
 1. 已有真实外部用户/业务方持续消费（非纯自嗨），或跑通首笔真实外部价值闭环；
@@ -121,14 +122,15 @@ graph TD
 ### 5.1 写权隔离与全面禁写清单
 
 1. **写权隔离（Shard Ownership）**：并行推进多个里程碑或子任务时，每个 Worker 在独立 Worktree / 分支作业，并在 `M<NN>` 声明独占目录/模块写权，禁止双写同一业务模块。
-2. **禁止并行抢写共享文件与全局编号**：并行 Worker **严禁直接修改** `ROADMAP.md`、`CHANGELOG.md`、目录索引 `README.md`、**共享架构文档 `docs/architecture/A<N>`**、**共享 Eval 套件 `evals/E<N>`（含 §五 验收表）**，且**严禁自行抢占任何全局自增号**（`D<N>`/`A<N>`/`R<N>`/`M<NN>`/`NN`/`E<N>`/`C<N>`/`D-<N>`）。
-3. **并发暂存片段协议（`.eng-pending/`）**：并行期间若 Worker 需要产出自增文档、用户可见变更、共享校准建议或独立 Verifier 验收行，统一写入分支内 `.eng-pending/M<NN>-<类型>-<slug>.md`（不计入 `mechanical-check.sh` 校验），支持 5 类标准片段：
+2. **禁止并行抢写共享文件与全局编号**：并行 Worker **严禁直接修改** `ROADMAP.md`、`CHANGELOG.md`、目录索引 `README.md`、**共享架构文档 `docs/architecture/A<N>`**、**共享 Eval 套件 `evals/E<N>`（含 §五 验收表）**，且**严禁自行抢占任何全局自增号**（`D<N>`/`A<N>`/`RFC-<NNNN>`/`R<N>`/`M<NN>`/`NN`/`E<N>`/`C<N>`/`D-<N>`）。
+3. **并发暂存片段协议（`.eng-pending/`）**：并行期间若 Worker 需要产出自增文档、用户可见变更、共享校准建议或独立 Verifier 验收行，统一写入分支内 `.eng-pending/M<NN>-<类型>-<slug>.md`（不计入 `mechanical-check.sh` 校验），支持 6 类标准片段：
 
 | 片段类型 | 文件命名示例 | 临时占位与内容约定 |
 |---|---|---|
 | `changelog` | `.eng-pending/M01-changelog-auth.md` | 按 Keep a Changelog 写明「新增/变更/修复」条目 |
 | `decision` | `.eng-pending/M01-decision-cache.md` | 正文按 ADR 六段+影响面写全，引用号暂写 `D-PENDING-M01-<slug>` |
 | `research` | `.eng-pending/M01-research-api.md` | 正文按四档取证写全，引用号暂写 `R-PENDING-M01-<slug>` |
+| `rfc` | `.eng-pending/M01-rfc-migration.md` | 正文按 `rfc.md.tpl` 写全，引用号暂写 `RFC-PENDING-M01-<slug>` |
 | `calibration` | `.eng-pending/M01-calibration-a1.md` | 写明目标 `A<N>`、原假设、实测依据与拟增 `C-PENDING-M01` |
 | `eval-record` | `.eng-pending/M01-eval-e1.md` | 写明目标 `evals/E<N>` §五 待追加的独立 Verifier 实测行 |
 
@@ -153,7 +155,7 @@ graph TD
 | `AGENTS.md` | **≤ 200 行**（`MAX_AGENTS_LINES`） | 删过细代码风格微操；细则下沉架构文档或 Linter |
 | `ROADMAP.md` | **≤ 250 行**（`MAX_ROADMAP_LINES`） | 只留活跃/待做里程碑与生效决策；旧摘要沉入 `docs/archive/roadmap-history.md` |
 | `CHANGELOG.md` | **≤ 400 行**（`MAX_CHANGELOG_LINES`） | 只留 `[Unreleased]` 与近 1–2 个 minor；早期版本沉入 `docs/archive/changelog-v0.x.md` |
-| 已完成 `M<NN>`/`D<N>`/`A<N>`/`NN` | 状态终结后不纳入启动必读 | **优先原位保留不物理挪走**；若确需物理移入 `docs/archive/`，必须保留原编号前缀（三脚本已联合扫描 `docs/archive/` 防重号与误报） |
+| 已完成 `M<NN>`/`D<N>`/`A<N>`/`NN`/终结态 `RFC-<NNNN>` | 状态终结后不纳入启动必读 | **优先原位保留不物理挪走**；若确需物理移入 `docs/archive/`，必须保留原编号前缀（脚本已联合扫描 `docs/archive/` 防重号与误报） |
 
 ---
 
@@ -164,7 +166,7 @@ graph TD
 ```text
 1. 独立 Verifier 完成防篡改 Diff 审计与 eng-eval 全量机验，实测证据落盘
 2. 在主线运行 number-inventory.sh 预检全局可用号（联合 docs/archive/）
-3. 消费分支内全部 .eng-pending/ 片段：统一落正式号（D/A/R/NN/E/C/D-）、批量替换临时占位引用、追加架构校准与共享 Eval 验收表，随后删除已消费片段
+3. 消费分支内全部 .eng-pending/ 片段：统一落正式号（D/A/RFC-/R/NN/E/C/D-）、批量替换临时占位引用、追加架构校准与共享 Eval 验收表，随后删除已消费片段（若本次收口完成某 RFC 的全部里程碑，同时回写 A<N> 校准节并将该 RFC 标为 implemented）
 4. 若推翻既有结论 → 走 eng-research §五 fan-out 回写清单（含 evals/E<N>）
 5. 运行 eng-audit 机械自愈（mechanical-check.sh 退出码 0，热文档超限时同步冷归档）
 6. 更新 ROADMAP.md 状态为 ✅、从 CHANGELOG [Unreleased] 切出新版本（遵守并行批次防倒挂规则）

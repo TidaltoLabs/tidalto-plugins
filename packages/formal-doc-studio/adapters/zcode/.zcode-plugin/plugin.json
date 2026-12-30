@@ -1,7 +1,7 @@
 {
   "name": "formal-doc-studio",
   "displayName": "Formal Doc Studio",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Serious, conservative, and rigorous formal document studio (5 themes × 3 presets) compiling single-source JSON/YAML into Markdown, paginated/continuous offline HTML, portrait/landscape A4 PDF, and mobile long-image PNG (390px@2x) with 6 automated DOM/SVG layout gates.",
   "descriptionZh": "严肃正式文档多载体编排套件（5 套主题 × 3 原型）：单一 JSON/YAML 真源按需产出 Markdown、双轨/无分页离线 HTML、A4 竖横版 PDF 与移动端窄屏长图 PNG，内置环境检查及 6 项 DOM/SVG 门禁。",
   "author": {

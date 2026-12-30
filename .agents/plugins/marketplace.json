@@ -18,8 +18,8 @@
       "interface": {
         "displayName": "Engineering System"
       },
-      "description": "八个闭环工程与机验 Eval 技能（总控 / 骨架 / 调研 / 决策 / 架构 / 里程碑 / Eval / 审计）。",
-      "version": "1.0.0"
+      "description": "八个闭环工程与机验 Eval 技能（总控 / 骨架 / 调研 / 决策 / 架构与可选 RFC / 里程碑 / Eval / 审计）。",
+      "version": "1.1.0"
     },
     {
       "name": "brand-kit-maker",
@@ -35,8 +35,8 @@
       "interface": {
         "displayName": "品牌制作套件"
       },
-      "description": "从品牌需求和设计讨论出发，定稿 Logo、配色、文案与字体，并导出站点品牌套件。",
-      "version": "0.1.2"
+      "description": "从品牌需求和设计讨论出发，定稿 Logo、配色、文案与字体，并跨平台导出站点品牌套件（Python Pillow / PowerShell 7）。",
+      "version": "0.2.0"
     },
     {
       "name": "formal-doc-studio",
@@ -53,7 +53,7 @@
         "displayName": "Formal Doc Studio"
       },
       "description": "严肃正式文档多载体编排套件（5 套主题 × 3 原型）：单一 JSON/YAML 真源按需产出 Markdown、双轨/无分页离线 HTML、A4 竖横版 PDF 与移动端窄屏长图 PNG，内置环境检查及 6 项 DOM/SVG 门禁。",
-      "version": "0.2.0"
+      "version": "0.3.0"
     }
   ]
 }

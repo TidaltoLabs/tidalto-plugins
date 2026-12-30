@@ -6,10 +6,10 @@
 
 **Closed-Loop Engineering Skill Suite · Deterministic Specs × Machine-Verifiable Evals × Async Concurrent Delivery**
 
-[![Version](https://img.shields.io/badge/version-v1.0.0-0EA5E9)](https://github.com/TidaltoLabs/tidalto-plugins/blob/main/packages/eng-system/VERSION)
+[![Version](https://img.shields.io/badge/version-v1.1.0-0EA5E9)](https://github.com/TidaltoLabs/tidalto-plugins/blob/main/packages/eng-system/VERSION)
 [![Agent Plugins](https://img.shields.io/badge/Agent_Plugins-1.0.0-334155)](https://agent-plugins.org/schemas/1.0.0/plugin.schema.json)
 [![Antigravity Plugin](https://img.shields.io/badge/Antigravity_Plugin-v1-334155)](https://antigravity.google/schemas/v1/plugin.json)
-[![Bundle](https://img.shields.io/badge/skills-8_%7C_templates_14-10B981)](#the-skills)
+[![Bundle](https://img.shields.io/badge/skills-8_%7C_templates_16-10B981)](#the-skills)
 [![License: MIT](https://img.shields.io/badge/license-MIT-64748B)](LICENSE)
 
 [简体中文](README.md) · English &nbsp;|&nbsp; [Installation](#installation) · [The Skills](#the-skills) · [Usage](#usage) · [Changelog](https://github.com/TidaltoLabs/tidalto-plugins/blob/main/packages/eng-system/CHANGELOG.md)
@@ -45,7 +45,7 @@ The 8 skills address all four failure modes directly: `eng-eval` adds L1–L4 re
 | `eng-bootstrap` | Build or retrofit the skeleton with hot-doc size budgets | Lean hot top-level files (`AGENTS` ≤200 lines) + `docs/archive/` |
 | `eng-research` | Evidence-backed research (not link dumps), connecting `[待确认]` to PoC Evals | Four-tier grading + five fallacies + **refutation fan-out write-back** |
 | `eng-decision` | High-tradeoff ADRs, observable kill criteria & reversal trails | Six-part ADR (with **Kill Criteria**) + `superseded` |
-| `eng-architecture` | Freeze objective/engineering constraints `C<N>` & contracts mapped to Eval guards | Constraint table (with Eval guard column) + append-only calibration |
+| `eng-architecture` | Freeze objective/engineering constraints `C<N>` & contracts mapped to Eval guards; optional `RFC-<NNNN>` delta proposal mode for large/ambiguous cross-module changes in `full` tier | Constraint table (with Eval guard column) + append-only calibration + optional RFC templates (integration/migration/rollback) |
 | `eng-milestone` | Slice verifiable, parallelizable setpoints with exclusive write Shards | Seven-part setpoint spec + Shard ownership + embedded Eval contract |
 | `eng-eval` | **Machine-verifiable negative feedback sensor**: anti-mock verification, independent verifier, regression guard & circuit breakers | L1–L4 realness tiers + Generator ≠ Verifier + `eval-gate.sh` |
 | `eng-audit` | Static consistency & hot-doc size audit | **Mechanical self-healing loop (6 checks)** + two-phase human-adjudicated logic review |
@@ -72,7 +72,7 @@ Criterion: **if you cannot answer "what are we explicitly NOT doing" and "what a
 | **Exploration phase (no external users/business loop yet)** | Minimal goal + 1–3 real `eng-eval` probes + Kill Criteria | ❌ **Locked to lightweight tier**: no multi-repo splitting or full M01–M09 heavy ceremony |
 | One-off script / single file | One-line decision + 1 real execution command | skeleton, milestones, audit |
 | Small tool (≤3 milestones) | Lean skeleton + `M<NN>` setpoint & Eval contract | standalone architecture spec (single module), audit freeze |
-| Long-lived / multi-agent concurrent system | All 8 skills (triggered on demand) | — |
+| Long-lived / multi-agent concurrent system | All 8 skills (triggered on demand; optional `docs/rfcs/RFC-<NNNN>` recommended for large/ambiguous cross-module changes) | — |
 
 ### Every skill works standalone
 
@@ -105,7 +105,7 @@ This plugin is distributed via the **TidaltoLabs/tidalto-plugins** marketplace r
 
 Qoder's public marketplace is review-based and does not read GitHub marketplace manifests, so skip "add marketplace" and use the built ZIP instead:
 
-1. **Get the ZIP**: run `./scripts/build.sh`; it emits `eng-system-<version>-qoder.zip` under `plugins/eng-system/` with `.qoder-plugin/plugin.json` plus `skills/`, `templates/`, and other component directories at the ZIP top level (requires the `zip` command locally; the build warns and skips packaging if it is missing)
+1. **Get the ZIP**: run `./scripts/build.sh`; it emits `eng-system-<version>-qoder.zip` under `plugins/eng-system/` with `.qoder-plugin/plugin.json` plus `skills/`, `templates/`, and other component directories at the ZIP top level (deterministically packed via Python stdlib; no external `zip` binary needed)
 2. **Local install**: import the ZIP as a local plugin in Qoder; it lands in the user-scope plugin cache (default `~/.qoder/plugins/cache/local/eng-system/<version>/`; `~/.qoder-cn/plugins/cache/local/...` for Qoder CN)
 3. **Verify it loaded**: restart Qoder (or check the version in the plugin list), then start a new session and try a trigger phrase — e.g. "where should I start reading this project" for `eng-system`, or "break this into milestones" for `eng-milestone`
 4. **Upgrade**: rebuild and re-import the same-named ZIP; versions coexist per directory and the new one is enabled
@@ -165,7 +165,7 @@ tidalto-plugins/
 ├── packages/eng-system/         # single hand-written content source
 │   ├── README.md / README_EN.md
 │   ├── CHANGELOG.md
-│   ├── VERSION                  # single source of the version number (v1.0.0)
+│   ├── VERSION                  # single source of the version number (v1.1.0)
 │   ├── skills/                  # 8 skills + 4 optional mechanical scripts
 │   │   ├── eng-system/SKILL.md
 │   │   ├── eng-bootstrap/       # + scripts/number-inventory.sh
@@ -211,4 +211,4 @@ Distilled from long-running production projects and real multi-harness agent eng
 
 ---
 
-Current version **v1.0.0** (single source: [VERSION](VERSION)) · Chinese readme: [README.md](README.md) · License: MIT
+Current version **v1.1.0** (single source: [VERSION](VERSION)) · Chinese readme: [README.md](README.md) · License: MIT

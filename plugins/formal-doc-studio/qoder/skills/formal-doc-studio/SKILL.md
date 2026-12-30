@@ -56,7 +56,9 @@ python3 skills/formal-doc-studio/scripts/scaffold_doc.py \
 
 ### 步骤 3：填充单一数据真源（JSON 或 YAML）
 
-所有内容写入 `doc_data.json`（或同结构 `.yaml`/`.yml`，需已安装 `PyYAML`），**严禁手工修改生成产物**。五套主题令牌、双轨与无分页网页规范、移动端重排策略、`tech-spec` 积木契约及 SVG 硬规约见 [references/style-and-gates.md](references/style-and-gates.md)。
+所有内容写入 `doc_data.json`（或同结构 `.yaml`/`.yml`，需已安装 `PyYAML`），**严禁手工修改生成产物**。编译前会自动执行**前置 Schema 校验**（拦截缺失必填字段、未知 `block.type`、表格 `col_widths` 列数不匹配或百分比之和超 `100%`，并警告未知拼写字段）。可通过数据源顶层 `"lang": "zh" | "en"` 或 CLI `--lang zh|en` 切换界面外壳文案（默认 `zh`；当前 `en` 完整覆盖 `tech-spec` 外壳与通用导航/打印页脚，`plan`/`spec`/Markdown 正文固定标签暂以中文为主）。五套主题令牌、双轨与无分页网页规范、移动端重排策略、`tech-spec` 积木契约及 SVG 硬规约见 [references/style-and-gates.md](references/style-and-gates.md)。
+
+> **与 `eng-system` 轻量协同**：若项目使用 `eng-system` 维护定稿的 `RFC-<NNNN>` 或 `A<N>` 架构规格，需要正式对外汇报/评审签字版时，可将核心内容映射到本插件 `tech-spec` 原型导出双轨 HTML / A4 PDF / 移动端长图（零代码耦合）。
 
 ### 步骤 4：按需组合编译与自适应强门禁
 

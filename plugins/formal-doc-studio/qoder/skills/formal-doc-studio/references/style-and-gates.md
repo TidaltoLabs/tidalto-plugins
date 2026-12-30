@@ -1,6 +1,6 @@
 # 视觉令牌、五套主题、多渲染形态与门禁验收手册
 
-本参考手册配套 [SKILL.md](../SKILL.md)，定义 `formal-doc-studio` v0.2.0 的 5 套严肃出版主题令牌、无分页流式网页与移动端窄屏长图规范、`tech-spec` 积木契约、桌面/移动双套 SVG 规约及 6 项 DOM/SVG 自动化门禁。
+本参考手册配套 [SKILL.md](../SKILL.md)，定义 `formal-doc-studio` v0.3.0 的 5 套严肃出版主题令牌、无分页流式网页与移动端窄屏长图规范、`tech-spec` 积木契约、前置 Schema 校验、`zh`/`en` 双语文案开关、桌面/移动双套 SVG 规约及 6 项 DOM/SVG 自动化门禁。
 
 ---
 
@@ -59,6 +59,7 @@
 ## 五、编译期门禁与 6 项 DOM/SVG 自动化验收
 
 ### 编译期（`build_doc.py`）
+0. **前置 Schema 校验**：校验 `theme`/`preset`/`lang` 枚举、必填结构、`tech-spec` `block.type` 白名单、表格 `col_widths` 列数与百分比之和 `<= 100.5%`、每行单元格列数，并对未知顶层/block 键发出拼写告警；
 1. **门禁 1**：`plan` 多向算术一致 / `spec` & `tech-spec` 结构完整；
 2. **门禁 2**：`required_anchors` 在 Markdown 与 HTML 中 100% 互印证；
 3. **门禁 3**：`forbidden_literals` 与 `forbidden_regex` 零命中；

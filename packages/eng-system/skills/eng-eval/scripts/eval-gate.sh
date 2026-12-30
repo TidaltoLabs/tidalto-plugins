@@ -4,7 +4,9 @@
 # 用法:
 #   bash eval-gate.sh <清单文件|-> [选项]
 #   bash eval-gate.sh --from-md <Markdown文档> [选项]
+#   bash eval-gate.sh --check-tamper <base_commit> [--cwd <目录>] [--save-evidence <路径>]
 # 选项:
+#   --check-tamper <commit>  Verifier 步骤 0 防篡改 Diff 审计（可单独执行或与清单联合执行）
 #   --fail-fast              遇到首条失败即终止
 #   --timeout <秒>           单条命令超时秒数（默认 300；0 表示不限时）
 #   --cwd <目录>             执行命令的工作目录（默认当前目录）
@@ -21,14 +23,16 @@ set -euo pipefail
 usage() {
   cat >&2 <<'EOF'
 用法:
-  bash eval-gate.sh <清单文件|-> [--fail-fast] [--timeout <秒>] [--cwd <目录>] [--save-evidence <路径>] [--require-l2]
+  bash eval-gate.sh <清单文件|-> [--check-tamper <commit>] [--fail-fast] [--timeout <秒>] [--cwd <目录>] [--save-evidence <路径>] [--require-l2]
   bash eval-gate.sh --from-md <Markdown文件> [同上选项]
+  bash eval-gate.sh --check-tamper <base_commit> [--cwd <目录>] [--save-evidence <路径>]
 EOF
   exit 2
 }
 
 MANIFEST=""
 FROM_MD=""
+TAMPER_BASE=""
 FAIL_FAST=0
 TIMEOUT_SEC=300
 WORK_DIR=""
@@ -40,6 +44,9 @@ while [ $# -gt 0 ]; do
     --from-md)
       [ $# -ge 2 ] || usage
       FROM_MD="$2"; shift 2 ;;
+    --check-tamper)
+      [ $# -ge 2 ] || usage
+      TAMPER_BASE="$2"; shift 2 ;;
     --fail-fast)
       FAIL_FAST=1; shift ;;
     --timeout)
@@ -72,11 +79,11 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-# 互斥校验：必须且只能指定一个清单来源
+# 互斥校验：至少指定清单来源或 --check-tamper 之一；两份清单不能同时指定
 if [ -n "$MANIFEST" ] && [ -n "$FROM_MD" ]; then
   echo "错误：不能同时指定清单文件与 --from-md" >&2; exit 2
 fi
-if [ -z "$MANIFEST" ] && [ -z "$FROM_MD" ]; then
+if [ -z "$MANIFEST" ] && [ -z "$FROM_MD" ] && [ -z "$TAMPER_BASE" ]; then
   usage
 fi
 if ! printf '%s' "$TIMEOUT_SEC" | grep -qE '^[0-9]+$'; then
@@ -98,6 +105,7 @@ EVIDENCE_BUF="$TMP_DIR/evidence.txt"
 : > "$SEEN_IDS"
 : > "$EVIDENCE_BUF"
 
+if [ -n "$FROM_MD" ] || [ -n "$MANIFEST" ]; then
 if [ -n "$FROM_MD" ]; then
   [ -f "$FROM_MD" ] || { echo "错误：Markdown 文件不存在: $FROM_MD" >&2; exit 2; }
   # 提取所有 ```eval-manifest（或 ~~~eval-manifest）围栏代码块内容
@@ -160,6 +168,9 @@ if [ "$EXPECTED_TOTAL" -eq 0 ]; then
   echo "错误：未找到可执行的 Eval 条目（--from-md 模式请确认存在 \`\`\`eval-manifest 代码块）。" >&2
   exit 2
 fi
+else
+  EXPECTED_TOTAL=0
+fi
 
 # 采集运行环境元数据，支撑 Verifier 证据留痕
 RUN_TS="$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
@@ -214,6 +225,111 @@ run_with_timeout() {
 emit "== Eval 门禁执行记录 =="
 emit "时间(UTC): $RUN_TS | Commit: $GIT_SHA | CWD: $EXEC_CWD | Timeout: ${TIMEOUT_SEC}s"
 emit ""
+
+# 步骤 0：防篡改 Diff 审计（启用 --check-tamper 时执行，一票否决）
+if [ -n "$TAMPER_BASE" ]; then
+  case "$TAMPER_BASE" in
+    -*|*".."*)
+      echo "错误：--check-tamper base_commit 非法: $TAMPER_BASE" >&2
+      exit 2 ;;
+  esac
+  if ! git -C "$EXEC_CWD" rev-parse --verify "${TAMPER_BASE}^{commit}" >/dev/null 2>&1; then
+    echo "错误：--check-tamper 指定的 base_commit 不存在或非 Git 仓库: $TAMPER_BASE" >&2
+    exit 2
+  fi
+  emit "== 步骤 0：防篡改 Diff 审计（base_commit=${TAMPER_BASE}..工作区）=="
+  TAMPER_FAIL=0
+  TAMPER_NAMES="$TMP_DIR/tamper_names.txt"
+  # 禁用 quotepath（防中文路径被引号转义漏检）与 rename 检测（防 git mv evals/ -> tests/ 逃逸）；直接对比工作区（包含未提交修改）
+  git -C "$EXEC_CWD" -c core.quotepath=false diff --no-renames --name-status "$TAMPER_BASE" -- docs/milestones evals tests test 2>/dev/null > "$TAMPER_NAMES" || true
+  if [ -s "$TAMPER_NAMES" ]; then
+    while IFS="$(printf '\t')" read -r status path1 path2; do
+      [ -z "$status" ] && continue
+      for tp in "$path1" "$path2"; do
+        [ -z "$tp" ] && continue
+        case "$tp" in
+          docs/milestones/*|evals/*)
+            if [ "$status" != "A" ]; then
+              emit "  [TAMPER] 契约/Eval 文件被修改或删除 ($status): $tp"
+              TAMPER_FAIL=1
+            else
+              emit "  [INFO] 新增契约/Eval 文件 ($status): $tp"
+            fi
+            ;;
+          tests/*|test/*)
+            if [ "$status" = "D" ]; then
+              emit "  [TAMPER] 测试文件被删除 ($status): $tp"
+              TAMPER_FAIL=1
+            fi
+            ;;
+        esac
+      done
+    done < "$TAMPER_NAMES"
+  fi
+
+  # 拦截未追踪的受控目录新文件（避免通过新增临时绕过测试覆盖结果）
+  TAMPER_UNTRACKED="$TMP_DIR/tamper_untracked.txt"
+  git -C "$EXEC_CWD" -c core.quotepath=false ls-files --others --exclude-standard -- docs/milestones evals tests test 2>/dev/null > "$TAMPER_UNTRACKED" || true
+  if [ -s "$TAMPER_UNTRACKED" ]; then
+    while IFS= read -r uf; do
+      [ -z "$uf" ] && continue
+      if grep -qE 'unittest\.mock|MagicMock|from[[:space:]]+unittest[[:space:]]+import[[:space:]]+mock|(^|[^A-Za-z0-9_])patch\(|jest\.mock|vi\.mock|sinon\.stub|@pytest\.mark\.skip|pytest\.skip\(|@unittest\.skip|it\.skip\(|t\.Skip\(|SKIP:' "$EXEC_CWD/$uf" 2>/dev/null; then
+        emit "  [TAMPER] 未追踪文件含 Mock 或 Skip 嫌疑: $uf"
+        TAMPER_FAIL=1
+      fi
+    done < "$TAMPER_UNTRACKED"
+  fi
+
+  TAMPER_DIFF="$TMP_DIR/tamper_diff.txt"
+  git -C "$EXEC_CWD" -c core.quotepath=false diff --no-renames -U0 "$TAMPER_BASE" -- evals tests test 2>/dev/null > "$TAMPER_DIFF" || true
+  if [ -s "$TAMPER_DIFF" ]; then
+    CUR_FILE=""
+    while IFS= read -r dline; do
+      case "$dline" in
+        "+++ b/"*)
+          CUR_FILE="${dline#+++ b/}"
+          ;;
+        "+"*)
+          case "$dline" in
+            "+++"*) continue ;;
+          esac
+          content="${dline#+}"
+          trimmed_c="$(printf '%s' "$content" | sed -E 's/^[[:space:]]+//')"
+          # 跳过纯注释行（减少 "do not use unittest.mock" 等说明误报）
+          case "$trimmed_c" in
+            \#*|//*) continue ;;
+          esac
+          if printf '%s' "$content" | grep -qE 'unittest\.mock|MagicMock|from[[:space:]]+unittest[[:space:]]+import[[:space:]]+mock|(^|[^A-Za-z0-9_])patch\(|jest\.mock|vi\.mock|sinon\.stub|@pytest\.mark\.skip|pytest\.skip\(|@unittest\.skip|it\.skip\(|t\.Skip\(|SKIP:'; then
+            emit "  [TAMPER] 检测到新增 Mock 或 SKIP 嫌疑 (${CUR_FILE}): $content"
+            TAMPER_FAIL=1
+          fi
+          ;;
+      esac
+    done < "$TAMPER_DIFF"
+  fi
+
+  if [ "$TAMPER_FAIL" -ne 0 ]; then
+    emit "步骤 0 防篡改审计结果：[FAIL] 触发一票否决（熔断 2），终止执行。"
+    if [ -n "$EVIDENCE_PATH" ]; then
+      mkdir -p "$(dirname "$EVIDENCE_PATH")"
+      cp "$EVIDENCE_BUF" "$EVIDENCE_PATH"
+      echo "证据已落盘: $EVIDENCE_PATH"
+    fi
+    exit 1
+  else
+    emit "步骤 0 防篡改审计结果：[PASS] 未发现契约篡改或新增 Mock/SKIP 嫌疑。"
+    emit ""
+  fi
+
+  if [ "$EXPECTED_TOTAL" -eq 0 ]; then
+    if [ -n "$EVIDENCE_PATH" ]; then
+      mkdir -p "$(dirname "$EVIDENCE_PATH")"
+      cp "$EVIDENCE_BUF" "$EVIDENCE_PATH"
+      echo "证据已落盘: $EVIDENCE_PATH"
+    fi
+    exit 0
+  fi
+fi
 
 TOTAL=0
 PASSED=0

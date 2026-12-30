@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """formal-doc-studio 单一数据真源多载体同源编译器（Markdown / 双轨或无分页 HTML / A4 竖横版 PDF / 移动端窄屏长图 PNG）。
 
-核心能力（v0.2.0，经红队盲审安全加固）：
+核心能力（v0.3.0，经红队盲审安全加固）：
   1. 支持 JSON（.json）与 YAML（.yaml/.yml，需已安装 PyYAML）单一数据真源。
   2. 多载体按需组合输出：--out-md / --out-html / --out-pdf / --out-mobile-png（+ 可选 --out-mobile-html），
      支持 --formats md,html,pdf,mobile-png 任意组合。仅输出 MD / HTML 时纯 Python >= 3.10 零引擎依赖。
@@ -28,6 +28,7 @@ import html.parser
 import http.server
 import importlib.util
 import json
+import math
 import os
 import pathlib
 import re
@@ -47,6 +48,224 @@ from typing import Any
 THEMES = ("navy-gold", "mono-print", "warm-editorial", "gov-slate", "crimson-official")
 PRESETS = ("plan", "spec", "tech-spec")
 FORMATS = ("md", "html", "pdf", "mobile-png")
+LANGS = ("zh", "en")
+
+_I18N: dict[str, dict[str, str]] = {
+    "zh": {
+        "html_lang": "zh-CN",
+        "sidebar_aria": "文档目录导航",
+        "print_btn": "打印 / 另存 PDF",
+        "toggle_btn": "展开 / 收起目录",
+        "end_seal": "正文完",
+        "page_counter": 'content: "第 " counter(page) " 页 / 共 " counter(pages) " 页";',
+        "mob_slice_fmt": "第 {idx} / {total} 节",
+        "mono_print_tag": "黑白印刷正式版",
+        "doc_code": "文件编号",
+        "date": "编制日期",
+        "org": "编制单位",
+        "status": "文档状态",
+        "default_status": "评审定稿",
+        "scope": "评审范围",
+        "plan_scope": "适用范围",
+        "scale": "适用规模",
+        "standards": "技术基准",
+        "period": "规划周期",
+        "effort": "工作量估算",
+        "default_kicker_tech": "技术架构与专题评审报告",
+        "kind_plan": "正式技术规划书",
+        "kind_spec": "资源规格评估报告",
+        "kind_tech": "技术架构与评审报告",
+        "default_formula_lbl": "核心计算 / 判定规则",
+        "section_kicker_fmt": "第 {idx} 节",
+    },
+    "en": {
+        "html_lang": "en",
+        "sidebar_aria": "Document Contents",
+        "print_btn": "Print / Save PDF",
+        "toggle_btn": "Toggle Contents",
+        "end_seal": "End of Document",
+        "page_counter": 'content: "Page " counter(page) " of " counter(pages);',
+        "mob_slice_fmt": "Part {idx} / {total}",
+        "mono_print_tag": "Monochrome Print Edition",
+        "doc_code": "Doc Code",
+        "date": "Date",
+        "org": "Author / Unit",
+        "status": "Status",
+        "default_status": "Final",
+        "scope": "Scope",
+        "plan_scope": "Scope",
+        "scale": "Scale",
+        "standards": "Baseline",
+        "period": "Timeline",
+        "effort": "Effort",
+        "default_kicker_tech": "Technical Architecture & Review Report",
+        "kind_plan": "Technical Proposal",
+        "kind_spec": "Resource Specification Report",
+        "kind_tech": "Architecture & Review Report",
+        "default_formula_lbl": "Formula / Rule",
+        "section_kicker_fmt": "Section {idx}",
+    },
+}
+
+_KNOWN_TOP_KEYS = {
+    "preset", "theme", "lang", "meta", "checks",
+    # plan
+    "pillars", "baselines", "gaps", "milestones", "roles", "quarters", "kpis", "compliance_left", "compliance_right",
+    # spec
+    "tiers", "summary_rows", "detail_groups", "rationales", "boundaries", "prereqs",
+    # tech-spec
+    "sections",
+}
+_VALID_TECH_BLOCK_TYPES = (
+    "lead_box", "paragraph", "kpi_strip", "formula_box", "table",
+    "cards_2col", "cards_3col", "callout", "list", "svg",
+)
+_KNOWN_BLOCK_KEYS = {
+    "type", "label", "text", "title", "items", "formula", "note",
+    "headers", "rows", "col_widths", "aligns", "compact", "cards",
+    "tone", "kind", "caption", "markup", "stages", "footer_note",
+    "panels", "gate_bar",
+}
+
+
+def validate_data_schema(data: dict[str, Any], preset: str, theme: str, lang: str) -> None:
+    """启动期前置 Schema 校验：拼写错误警告 + 必填结构/类型/列宽/百分比硬错误一次性汇总。"""
+    errors: list[str] = []
+    if theme not in THEMES:
+        errors.append(f"theme={theme!r} 非法（可选：{', '.join(THEMES)}）")
+    if preset not in PRESETS:
+        errors.append(f"preset={preset!r} 非法（可选：{', '.join(PRESETS)}）")
+    if lang not in LANGS:
+        errors.append(f"lang={lang!r} 非法（可选：{', '.join(LANGS)}）")
+
+    unknown_top = sorted(k for k in data.keys() if k not in _KNOWN_TOP_KEYS)
+    if unknown_top:
+        print(f"[WARN] Schema 检测到未知顶层字段（请核对是否拼写错误）：{', '.join(unknown_top)}")
+
+    checks = data.get("checks")
+    if checks is not None and not isinstance(checks, dict):
+        errors.append("checks 必须是对象（dict）")
+
+    meta = data.get("meta")
+    if not isinstance(meta, dict):
+        errors.append("meta 必须是对象（dict）")
+    else:
+        for req_k in ("title", "doc_code", "org", "date"):
+            val = meta.get(req_k)
+            if not isinstance(val, str) or not val.strip():
+                errors.append(f"meta.{req_k} 缺失、为空或非字符串")
+
+    if preset == "plan":
+        milestones = data.get("milestones")
+        if not isinstance(milestones, list) or not milestones:
+            errors.append("plan 原型必须提供非空列表 milestones")
+        elif not isinstance(data.get("roles"), list) or not data.get("roles"):
+            errors.append("plan 原型必须提供非空列表 roles")
+    elif preset == "spec":
+        tiers = data.get("tiers")
+        if not isinstance(tiers, list) or not tiers:
+            errors.append("spec 原型必须提供非空列表 tiers")
+        if not isinstance(data.get("summary_rows"), list) or not data.get("summary_rows"):
+            errors.append("spec 原型必须提供非空列表 summary_rows")
+    elif preset == "tech-spec":
+        sections = data.get("sections")
+        if not isinstance(sections, list) or not sections:
+            errors.append("tech-spec 原型必须提供非空列表 sections")
+        else:
+            for si, sec in enumerate(sections):
+                spath = f"sections[{si}]"
+                if not isinstance(sec, dict):
+                    errors.append(f"{spath} 必须是对象（dict）")
+                    continue
+                sec_title = sec.get("title")
+                if not isinstance(sec_title, str) or not sec_title.strip():
+                    errors.append(f"{spath}.title 缺失、为空或非字符串")
+                blocks = sec.get("blocks", [])
+                if not isinstance(blocks, list):
+                    errors.append(f"{spath}.blocks 必须是列表")
+                    continue
+                for bi, blk in enumerate(blocks):
+                    bpath = f"{spath}.blocks[{bi}]"
+                    if not isinstance(blk, dict):
+                        errors.append(f"{bpath} 必须是对象（dict）")
+                        continue
+                    unknown_bk = sorted(k for k in blk.keys() if k not in _KNOWN_BLOCK_KEYS)
+                    if unknown_bk:
+                        print(f"[WARN] Schema {bpath} 含未知字段（请核对拼写）：{', '.join(unknown_bk)}")
+                    bt = str(blk.get("type", ""))
+                    if bt not in _VALID_TECH_BLOCK_TYPES:
+                        errors.append(f"{bpath}.type={bt!r} 非法（可选：{', '.join(_VALID_TECH_BLOCK_TYPES)}）")
+                        continue
+                    if bt == "kpi_strip":
+                        items = blk.get("items")
+                        if not isinstance(items, list) or not items:
+                            errors.append(f"{bpath}.items 必须是非空列表")
+                        else:
+                            for ki, it in enumerate(items):
+                                if not isinstance(it, dict) or not str(it.get("label", "")).strip() or not str(it.get("value", "")).strip():
+                                    errors.append(f"{bpath}.items[{ki}] 必须包含非空 label 与 value")
+                    elif bt in ("cards_2col", "cards_3col"):
+                        cards = blk.get("cards")
+                        if not isinstance(cards, list) or not cards:
+                            errors.append(f"{bpath}.cards 必须是非空列表")
+                        else:
+                            for ci, c in enumerate(cards):
+                                if not isinstance(c, dict) or not str(c.get("title", "")).strip():
+                                    errors.append(f"{bpath}.cards[{ci}] 必须包含非空 title")
+                    elif bt == "list":
+                        if not isinstance(blk.get("items"), list):
+                            errors.append(f"{bpath}.items 必须是列表")
+                    elif bt == "svg":
+                        sk = str(blk.get("kind", "")).strip()
+                        if sk not in ("pipeline", "compare", "architecture", "gantt", "workload", "raw"):
+                            errors.append(f"{bpath}.kind={sk!r} 非法（可选：pipeline/compare/architecture/gantt/workload/raw）")
+                    elif bt == "table":
+                        headers = blk.get("headers")
+                        rows = blk.get("rows")
+                        if not isinstance(headers, list) or not headers:
+                            errors.append(f"{bpath}.headers 必须是非空列表")
+                            continue
+                        if not isinstance(rows, list):
+                            errors.append(f"{bpath}.rows 必须是列表")
+                            continue
+                        ncols = len(headers)
+                        cws = blk.get("col_widths")
+                        if cws is not None:
+                            if not isinstance(cws, list) or len(cws) != ncols:
+                                errors.append(f"{bpath}.col_widths 长度须等于 headers 列数（{ncols}）")
+                            else:
+                                pct_sum = 0.0
+                                has_pct = False
+                                for wi, w in enumerate(cws):
+                                    ws = str(w or "").strip()
+                                    if ws:
+                                        try:
+                                            _safe_col_width(ws)
+                                        except ValueError as exc:
+                                            errors.append(f"{bpath}.col_widths[{wi}] 非法：{exc}")
+                                            continue
+                                    if ws.endswith("%"):
+                                        try:
+                                            fv = float(ws[:-1])
+                                            if not math.isfinite(fv) or fv < 0 or fv > 100:
+                                                errors.append(f"{bpath}.col_widths[{wi}]={ws!r} 超出 [0%, 100%]")
+                                            else:
+                                                pct_sum += fv
+                                                has_pct = True
+                                        except ValueError:
+                                            errors.append(f"{bpath}.col_widths[{wi}]={ws!r} 非法百分比")
+                                if has_pct and pct_sum > 100.5:
+                                    errors.append(f"{bpath}.col_widths 百分比之和 {pct_sum:.1f}% 超过 100%")
+                        for ri, row in enumerate(rows):
+                            cells = row.get("cells") if isinstance(row, dict) else row
+                            if not isinstance(cells, list):
+                                errors.append(f"{bpath}.rows[{ri}] 必须是列表或含 cells 的对象")
+                            elif len(cells) != ncols:
+                                errors.append(f"{bpath}.rows[{ri}] 列数 {len(cells)} != 表头列数 {ncols}")
+
+    if errors:
+        msg = "前置数据 Schema 校验失败：\n  - " + "\n  - ".join(errors)
+        raise ValueError(msg)
 
 SANS_STACK = '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif'
 SERIF_STACK = '"Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, serif'
@@ -404,8 +623,10 @@ def _render_mobile_pngs(
     dpr: float,
     split_mode: str,
     engine: str,
+    lang: str = "zh",
 ) -> tuple[str, list[pathlib.Path], int]:
     """将移动端专用无分页 HTML 渲染为高清长图 PNG（支持 auto/none/section 智能切图）。"""
+    t = _I18N.get(lang, _I18N["zh"])
     if out_png.suffix.lower() != ".png":
         raise ValueError(f"--out-mobile-png 必须以 .png 结尾，实际：{out_png}")
     chrome = _detect_chrome()
@@ -533,7 +754,7 @@ def _render_mobile_pngs(
                             badge.style.cssText = 'text-align:center;font-size:12px;color:var(--c-muted);padding:8px 0 12px 0;background:transparent;';
                             document.querySelector('.mob-shell').appendChild(badge);
                           }}
-                          badge.textContent = '第 {sc['index']} / {n_sec} 节';
+                          badge.textContent = {json.dumps(t["mob_slice_fmt"].format(idx=sc["index"], total=n_sec), ensure_ascii=False)};
                           window.scrollTo(0, 0);
                           return Math.ceil(document.documentElement.scrollHeight);
                         }})()"""
@@ -601,7 +822,7 @@ def _render_mobile_pngs(
                         badge.style.cssText = 'text-align:center;font-size:12px;color:var(--c-muted);padding:8px 0 12px 0;';
                         document.querySelector('.mob-shell').appendChild(badge);
                       }}
-                      badge.textContent = '第 {i} / {n_sec} 节';
+                      badge.textContent = {json.dumps(t["mob_slice_fmt"].format(idx=i, total=n_sec), ensure_ascii=False)};
                       window.scrollTo(0, 0);
                       return Math.ceil(document.documentElement.scrollHeight);
                     }}"""))
@@ -733,14 +954,16 @@ def _build_dual_media_css(
     doc_kind_label: str,
     html_layout: str = "paginated",
     orientation: str = "portrait",
+    lang: str = "zh",
 ) -> str:
     pal = _palette(theme)
+    t = _I18N.get(lang, _I18N["zh"])
     code_css = _css_escape_string(doc_code)
     title_css = _css_escape_string(doc_title.replace("\n", " "))
     org_css = _css_escape_string(org)
     kind_css = _css_escape_string(doc_kind_label)
     if theme == "mono-print":
-        top_left, top_right, bottom_left = f"{code_css} · {title_css}", "黑白印刷正式版", org_css
+        top_left, top_right, bottom_left = f"{code_css} · {title_css}", _css_escape_string(t["mono_print_tag"]), org_css
     else:
         top_left, top_right, bottom_left = f"{code_css} · {kind_css}", org_css, kind_css
 
@@ -931,7 +1154,7 @@ code {{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Lib
   @top-left {{ content: "{top_left}"; font-family: {SANS_STACK}; font-size: 6.9pt; color: #374151; border-bottom: 0.6pt solid #94A3B8; padding-bottom: 1.3mm; margin-bottom: 1.5mm; vertical-align: bottom; }}
   @top-right {{ content: "{top_right}"; font-family: {SANS_STACK}; font-size: 6.9pt; font-weight: 700; color: {pal["primary"]}; border-bottom: 0.6pt solid #94A3B8; padding-bottom: 1.3mm; margin-bottom: 1.5mm; text-align: right; vertical-align: bottom; }}
   @bottom-left {{ content: "{bottom_left}"; font-family: {SANS_STACK}; font-size: 6.7pt; color: #4B5563; border-top: 0.5pt solid #CBD5E1; padding-top: 1.3mm; vertical-align: top; }}
-  @bottom-right {{ content: "第 " counter(page) " 页 / 共 " counter(pages) " 页"; font-family: {SANS_STACK}; font-size: 6.9pt; font-weight: 700; color: {pal["primary"]}; border-top: 0.5pt solid #CBD5E1; padding-top: 1.3mm; text-align: right; vertical-align: top; }}
+  @bottom-right {{ {t["page_counter"]} font-family: {SANS_STACK}; font-size: 6.9pt; font-weight: 700; color: {pal["primary"]}; border-top: 0.5pt solid #CBD5E1; padding-top: 1.3mm; text-align: right; vertical-align: top; }}
 }}
 @page :first {{
   margin: 13mm 14mm 13.5mm 14mm;
@@ -1207,14 +1430,16 @@ def _wrap_document_html(
     orientation: str = "portrait",
     mobile: bool = False,
     mobile_width: int = 390,
+    lang: str = "zh",
 ) -> str:
+    t = _I18N.get(lang, _I18N["zh"])
     doc_code = str(meta.get("doc_code", "DOC-V1.0"))
-    doc_title_plain = str(meta.get("title", "正式文档")).replace("\n", " ")
-    org = str(meta.get("org", "编制单位"))
+    doc_title_plain = str(meta.get("title", "Document" if lang == "en" else "正式文档")).replace("\n", " ")
+    org = str(meta.get("org", t["org"]))
     if mobile:
         css = _build_mobile_css(theme, mobile_width)
         return (
-            f'<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"/>'
+            f'<!DOCTYPE html><html lang="{t["html_lang"]}"><head><meta charset="UTF-8"/>'
             f'<meta name="viewport" content="width=device-width, initial-scale=1.0"/>'
             f'<title>{_e(doc_title_plain)}</title>'
             f'<style>{css}</style></head><body>'
@@ -1222,21 +1447,21 @@ def _wrap_document_html(
             f'</body></html>'
         )
     nav_links = "".join(f'<a class="sb-link" href="#{_e(sid)}">{_e(lbl)}</a>' for sid, lbl in toc_items)
-    css = _build_dual_media_css(theme, doc_code, doc_title_plain, org, doc_kind_label, html_layout, orientation)
+    css = _build_dual_media_css(theme, doc_code, doc_title_plain, org, doc_kind_label, html_layout, orientation, lang=lang)
     main_inner = f'<article class="web-article">{sections_html}</article>' if html_layout == "web" else sections_html
     prog_el = '<div class="read-progress" id="read-progress" aria-hidden="true"></div>' if html_layout == "web" else ""
     return (
-        f'<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"/>'
+        f'<!DOCTYPE html><html lang="{t["html_lang"]}"><head><meta charset="UTF-8"/>'
         f'<meta name="viewport" content="width=device-width, initial-scale=1.0"/>'
         f'<title>{_e(doc_title_plain)}</title>'
         f'<style>{css}</style></head><body>'
         f'{prog_el}'
         f'<div class="doc-shell">'
-        f'<aside class="doc-sidebar" id="doc-sidebar" aria-label="文档目录导航">'
+        f'<aside class="doc-sidebar" id="doc-sidebar" aria-label="{t["sidebar_aria"]}">'
         f'<div class="sb-head"><div class="sb-code">{_e(doc_code)}</div><div class="sb-title">{_e(doc_title_plain)}</div></div>'
         f'<div class="sb-actions">'
-        f'<button type="button" class="sb-print-btn" onclick="window.print()">打印 / 另存 PDF</button>'
-        f'<button type="button" class="sb-toggle-btn" id="sb-toggle" aria-expanded="false">展开 / 收起目录</button>'
+        f'<button type="button" class="sb-print-btn" onclick="window.print()">{t["print_btn"]}</button>'
+        f'<button type="button" class="sb-toggle-btn" id="sb-toggle" aria-expanded="false">{t["toggle_btn"]}</button>'
         f'</div>'
         f'<nav class="sb-nav">{nav_links}</nav>'
         f'</aside>'
@@ -1964,7 +2189,9 @@ def build_plan_md(data: dict[str, Any]) -> str:
 def build_plan_html(
     data: dict[str, Any], theme: str, html_layout: str = "paginated",
     orientation: str = "portrait", mobile: bool = False, mobile_width: int = 390,
+    lang: str = "zh",
 ) -> str:
+    t = _I18N.get(lang, _I18N["zh"])
     meta = data["meta"]
     pillars = data.get("pillars", [])
     milestones = data.get("milestones", [])
@@ -1994,21 +2221,21 @@ def build_plan_html(
     if mobile:
         meta_rows_html = _tbl_wrap(
             f'<table class="cov-meta-tbl">'
-            f'<tr><td class="cmk">编制单位</td><td>{_e(meta["org"])}</td></tr>'
-            f'<tr><td class="cmk">编制日期</td><td>{_e(meta["date"])}</td></tr>'
-            f'<tr><td class="cmk">规划周期</td><td>{_e(meta["period"])}</td></tr>'
-            f'<tr><td class="cmk">工作量估算</td><td><b>{total_pm:.1f} 人月</b>（{std_days:,.1f} 人天）</td></tr>'
+            f'<tr><td class="cmk">{t["org"]}</td><td>{_e(meta["org"])}</td></tr>'
+            f'<tr><td class="cmk">{t["date"]}</td><td>{_e(meta["date"])}</td></tr>'
+            f'<tr><td class="cmk">{t["period"]}</td><td>{_e(meta["period"])}</td></tr>'
+            f'<tr><td class="cmk">{t["effort"]}</td><td><b>{total_pm:.1f} 人月</b>（{std_days:,.1f} 人天）</td></tr>'
             f'<tr><td class="cmk">汇报对象</td><td>{_e(meta["audience"])}</td></tr>'
-            f'<tr><td class="cmk">适用范围</td><td>{_e(meta["scope"])}</td></tr>'
+            f'<tr><td class="cmk">{t["plan_scope"]}</td><td>{_e(meta["scope"])}</td></tr>'
             f'</table>'
         )
     else:
         meta_rows_html = _tbl_wrap(
             f'<table class="cov-meta-tbl">'
-            f'<tr><td class="cmk">编制单位</td><td>{_e(meta["org"])}</td><td class="cmk">编制日期</td><td>{_e(meta["date"])}</td></tr>'
-            f'<tr><td class="cmk">规划周期</td><td>{_e(meta["period"])}</td><td class="cmk">工作量估算</td><td><b>{total_pm:.1f} 人月</b>（{std_days:,.1f} 人天）</td></tr>'
+            f'<tr><td class="cmk">{t["org"]}</td><td>{_e(meta["org"])}</td><td class="cmk">{t["date"]}</td><td>{_e(meta["date"])}</td></tr>'
+            f'<tr><td class="cmk">{t["period"]}</td><td>{_e(meta["period"])}</td><td class="cmk">{t["effort"]}</td><td><b>{total_pm:.1f} 人月</b>（{std_days:,.1f} 人天）</td></tr>'
             f'<tr><td class="cmk">汇报对象</td><td colspan="3">{_e(meta["audience"])}</td></tr>'
-            f'<tr><td class="cmk">适用范围</td><td colspan="3">{_e(meta["scope"])}</td></tr>'
+            f'<tr><td class="cmk">{t["plan_scope"]}</td><td colspan="3">{_e(meta["scope"])}</td></tr>'
             f'</table>'
         )
 
@@ -2017,7 +2244,7 @@ def build_plan_html(
   <div class="cov-rule-top"></div><div class="cov-rule-gold"></div>
   <div class="cov-org-top">{_e(meta.get('org_top', '正式项目技术规划书'))}</div>
   <div class="cov-hero">
-    <div class="cov-doc-code">文件编号：{_e(meta['doc_code'])}</div>
+    <div class="cov-doc-code">{t["doc_code"]}：{_e(meta['doc_code'])}</div>
     <h1 class="cov-title">{title_html}</h1>
     <div class="cov-gold-short"></div>
     <p class="cov-sub">{_e(meta.get('subtitle', ''))}</p>
@@ -2125,10 +2352,10 @@ def build_plan_html(
     <div class="panel panel-teal"><div class="panel-h panel-h-teal">数据安全与辅助定位</div><ul class="clean-ul">{std_right}</ul></div>
   </div>
   <h3>结语</h3><div class="lead-box"><p>{_e(meta.get('closing_note', '本规划文档与同源 Markdown 均由脚本单一真源自动生成并经自动化门禁校验。'))}</p></div>
-  <div class="end-seal">—— 正文完 · {_e(meta['doc_code'])} ——</div>
+  <div class="end-seal">—— {t["end_seal"]} · {_e(meta['doc_code'])} ——</div>
 </section>"""
 
-    return _wrap_document_html(meta, theme, "正式立项规划与实施方案", toc_items, "".join([p01, p02, p03, p04] + ms_pages + [p_workload, p_app]), html_layout, orientation, mobile, mobile_width)
+    return _wrap_document_html(meta, theme, t["kind_plan"], toc_items, "".join([p01, p02, p03, p04] + ms_pages + [p_workload, p_app]), html_layout, orientation, mobile, mobile_width, lang=lang)
 
 
 # ---------------------------------------------------------------------------
@@ -2174,7 +2401,9 @@ def build_spec_md(data: dict[str, Any]) -> str:
 def build_spec_html(
     data: dict[str, Any], theme: str, html_layout: str = "paginated",
     orientation: str = "portrait", mobile: bool = False, mobile_width: int = 390,
+    lang: str = "zh",
 ) -> str:
+    t = _I18N.get(lang, _I18N["zh"])
     meta = data["meta"]
     tiers = data["tiers"]
     t0, t1, t2 = _tier_labels(data)
@@ -2186,19 +2415,19 @@ def build_spec_html(
     if mobile:
         meta_html = _tbl_wrap(
             f'<table class="mp-meta">'
-            f'<tr><td class="mk">文件编号</td><td>{_e(meta["doc_code"])}</td></tr>'
-            f'<tr><td class="mk">编制日期</td><td>{_e(meta["date"])}</td></tr>'
-            f'<tr><td class="mk">编制单位</td><td>{_e(meta["org"])}</td></tr>'
-            f'<tr><td class="mk">适用规模</td><td>{_e(meta.get("scale", ""))}</td></tr>'
-            f'<tr><td class="mk">技术基准</td><td>{_e(meta.get("standards_line", ""))}</td></tr>'
+            f'<tr><td class="mk">{t["doc_code"]}</td><td>{_e(meta["doc_code"])}</td></tr>'
+            f'<tr><td class="mk">{t["date"]}</td><td>{_e(meta["date"])}</td></tr>'
+            f'<tr><td class="mk">{t["org"]}</td><td>{_e(meta["org"])}</td></tr>'
+            f'<tr><td class="mk">{t["scale"]}</td><td>{_e(meta.get("scale", ""))}</td></tr>'
+            f'<tr><td class="mk">{t["standards"]}</td><td>{_e(meta.get("standards_line", ""))}</td></tr>'
             f'</table>'
         )
     else:
         meta_html = _tbl_wrap(
             f'<table class="mp-meta">'
-            f'<tr><td class="mk">文件编号</td><td>{_e(meta["doc_code"])}</td><td class="mk">编制日期</td><td>{_e(meta["date"])}</td></tr>'
-            f'<tr><td class="mk">编制单位</td><td>{_e(meta["org"])}</td><td class="mk">适用规模</td><td>{_e(meta.get("scale", ""))}</td></tr>'
-            f'<tr><td class="mk">技术基准</td><td colspan="3">{_e(meta.get("standards_line", ""))}</td></tr>'
+            f'<tr><td class="mk">{t["doc_code"]}</td><td>{_e(meta["doc_code"])}</td><td class="mk">{t["date"]}</td><td>{_e(meta["date"])}</td></tr>'
+            f'<tr><td class="mk">{t["org"]}</td><td>{_e(meta["org"])}</td><td class="mk">{t["scale"]}</td><td>{_e(meta.get("scale", ""))}</td></tr>'
+            f'<tr><td class="mk">{t["standards"]}</td><td colspan="3">{_e(meta.get("standards_line", ""))}</td></tr>'
             f'</table>'
         )
 
@@ -2231,7 +2460,7 @@ def build_spec_html(
   <div class="mp-box"><strong>编制与打印说明：</strong>{_e(meta.get('closing_note', '本报告采用单一数据真源同源产出 Markdown / 离线 HTML / PDF / 移动端长图。'))}</div>
 </section>"""
 
-    return _wrap_document_html(meta, theme, "资源规格需求报告", [("sec-overview", "总览与存储边界"), ("sec-details", "规格明细与协同清单")], p01 + p02, html_layout, orientation, mobile, mobile_width)
+    return _wrap_document_html(meta, theme, t["kind_spec"], [("sec-overview", "总览与存储边界" if lang == "zh" else "Overview & Boundaries"), ("sec-details", "规格明细与协同清单" if lang == "zh" else "Details & Prerequisites")], p01 + p02, html_layout, orientation, mobile, mobile_width, lang=lang)
 
 
 # ---------------------------------------------------------------------------
@@ -2317,7 +2546,8 @@ def build_tech_spec_md(data: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-def _render_tech_block_html(blk: dict[str, Any], data: dict[str, Any], theme: str, mobile: bool = False) -> str:
+def _render_tech_block_html(blk: dict[str, Any], data: dict[str, Any], theme: str, mobile: bool = False, lang: str = "zh") -> str:
+    t = _I18N.get(lang, _I18N["zh"])
     bt = blk.get("type", "")
     if bt == "lead_box":
         prefix = f"<strong>{_e(blk['label'])}：</strong>" if blk.get("label") else ""
@@ -2333,7 +2563,7 @@ def _render_tech_block_html(blk: dict[str, Any], data: dict[str, Any], theme: st
         return f'<div class="kpi-strip">{cards}</div>'
     if bt == "formula_box":
         return (
-            f'<div class="formula-box"><div class="formula-lbl">{_e(blk.get("label", "核心计算 / 判定规则"))}</div>'
+            f'<div class="formula-box"><div class="formula-lbl">{_e(blk.get("label", t["default_formula_lbl"]))}</div>'
             f'<div class="formula-expr">{_e(blk.get("formula", ""))}</div>'
             + (f'<div class="formula-note">{_inline_html(blk["note"])}</div>' if blk.get("note") else "") + "</div>"
         )
@@ -2374,7 +2604,9 @@ def _render_tech_block_html(blk: dict[str, Any], data: dict[str, Any], theme: st
 def build_tech_spec_html(
     data: dict[str, Any], theme: str, html_layout: str = "paginated",
     orientation: str = "portrait", mobile: bool = False, mobile_width: int = 390,
+    lang: str = "zh",
 ) -> str:
+    t = _I18N.get(lang, _I18N["zh"])
     meta = data["meta"]
     sections = data.get("sections", [])
     toc_items: list[tuple[str, str]] = []
@@ -2382,28 +2614,28 @@ def build_tech_spec_html(
     if mobile:
         meta_tbl = _tbl_wrap(
             f'<table class="mp-meta">'
-            f'<tr><td class="mk">文件编号</td><td>{_e(meta["doc_code"])}</td></tr>'
-            f'<tr><td class="mk">编制日期</td><td>{_e(meta["date"])}</td></tr>'
-            f'<tr><td class="mk">编制单位</td><td>{_e(meta["org"])}</td></tr>'
-            f'<tr><td class="mk">文档状态</td><td>{_e(meta.get("status", "评审定稿"))}</td></tr>'
-            f'<tr><td class="mk">评审范围</td><td>{_e(meta.get("scope", ""))}</td></tr>'
+            f'<tr><td class="mk">{t["doc_code"]}</td><td>{_e(meta["doc_code"])}</td></tr>'
+            f'<tr><td class="mk">{t["date"]}</td><td>{_e(meta["date"])}</td></tr>'
+            f'<tr><td class="mk">{t["org"]}</td><td>{_e(meta["org"])}</td></tr>'
+            f'<tr><td class="mk">{t["status"]}</td><td>{_e(meta.get("status", t["default_status"]))}</td></tr>'
+            f'<tr><td class="mk">{t["scope"]}</td><td>{_e(meta.get("scope", ""))}</td></tr>'
             f'</table>'
         )
     else:
         meta_tbl = _tbl_wrap(
             f'<table class="mp-meta">'
-            f'<tr><td class="mk">文件编号</td><td>{_e(meta["doc_code"])}</td><td class="mk">编制日期</td><td>{_e(meta["date"])}</td></tr>'
-            f'<tr><td class="mk">编制单位</td><td>{_e(meta["org"])}</td><td class="mk">文档状态</td><td>{_e(meta.get("status", "评审定稿"))}</td></tr>'
-            f'<tr><td class="mk">评审范围</td><td colspan="3">{_e(meta.get("scope", ""))}</td></tr>'
+            f'<tr><td class="mk">{t["doc_code"]}</td><td>{_e(meta["doc_code"])}</td><td class="mk">{t["date"]}</td><td>{_e(meta["date"])}</td></tr>'
+            f'<tr><td class="mk">{t["org"]}</td><td>{_e(meta["org"])}</td><td class="mk">{t["status"]}</td><td>{_e(meta.get("status", t["default_status"]))}</td></tr>'
+            f'<tr><td class="mk">{t["scope"]}</td><td colspan="3">{_e(meta.get("scope", ""))}</td></tr>'
             f'</table>'
         )
     for idx, sec in enumerate(sections):
         sec_id = str(sec.get("id") or f"sec-{idx+1}")
         toc_items.append((sec_id, str(sec.get("nav_title") or sec["title"])))
-        blocks_html = "".join(_render_tech_block_html(b, data, theme, mobile=mobile) for b in sec.get("blocks", []))
+        blocks_html = "".join(_render_tech_block_html(b, data, theme, mobile=mobile, lang=lang) for b in sec.get("blocks", []))
         if idx == 0:
             header_html = (
-                f'<div class="mp-banner"><div class="mp-kicker">{_e(meta.get("kicker", "技术架构与专题评审报告"))}</div>'
+                f'<div class="mp-banner"><div class="mp-kicker">{_e(meta.get("kicker", t["default_kicker_tech"]))}</div>'
                 f'<h1 class="mp-title">{_e(meta["title"].replace(chr(10), " "))}</h1>'
                 f'<p class="mp-sub">{_e(meta.get("subtitle", ""))}</p></div>'
                 + meta_tbl + f'<h2 class="mp-h2">{_e(sec["title"])}</h2>'
@@ -2411,7 +2643,7 @@ def build_tech_spec_html(
             page_cls = "mob-sec page-first" if mobile else "page page-first"
         else:
             header_html = (
-                f'<div class="ph-wrap"><div class="ph-top"><span class="ph-kicker">{_e(sec.get("kicker", f"第 {idx+1} 节"))}</span>'
+                f'<div class="ph-wrap"><div class="ph-top"><span class="ph-kicker">{_e(sec.get("kicker", t["section_kicker_fmt"].format(idx=idx+1)))}</span>'
                 f'<span class="ph-tag">{_e(sec.get("tag", meta["doc_code"]))}</span></div>'
                 f'<h2 class="ph-title">{_e(sec["title"])}</h2></div>'
             )
@@ -2420,9 +2652,9 @@ def build_tech_spec_html(
         if idx == len(sections) - 1:
             if meta.get("closing_note"):
                 footer_html += f'<div class="lead-box"><p>{_inline_html(meta["closing_note"])}</p></div>'
-            footer_html += f'<div class="end-seal">—— 正文完 · {_e(meta["doc_code"])} ——</div>'
+            footer_html += f'<div class="end-seal">—— {t["end_seal"]} · {_e(meta["doc_code"])} ——</div>'
         sec_html_parts.append(f'<section class="{page_cls}" id="{_e(sec_id)}">{header_html}{blocks_html}{footer_html}</section>')
-    return _wrap_document_html(meta, theme, "技术架构与评审报告", toc_items, "".join(sec_html_parts), html_layout, orientation, mobile, mobile_width)
+    return _wrap_document_html(meta, theme, t["kind_tech"], toc_items, "".join(sec_html_parts), html_layout, orientation, mobile, mobile_width, lang=lang)
 
 
 # ---------------------------------------------------------------------------
@@ -2690,12 +2922,13 @@ def _resolve_targets(args: argparse.Namespace) -> set[str]:
 def _build_by_preset(
     preset: str, data: dict[str, Any], theme: str, html_layout: str,
     orientation: str, mobile: bool = False, mobile_width: int = 390,
+    lang: str = "zh",
 ) -> tuple[str, str]:
     if preset == "plan":
-        return build_plan_md(data), build_plan_html(data, theme, html_layout, orientation, mobile, mobile_width)
+        return build_plan_md(data), build_plan_html(data, theme, html_layout, orientation, mobile, mobile_width, lang=lang)
     if preset == "spec":
-        return build_spec_md(data), build_spec_html(data, theme, html_layout, orientation, mobile, mobile_width)
-    return build_tech_spec_md(data), build_tech_spec_html(data, theme, html_layout, orientation, mobile, mobile_width)
+        return build_spec_md(data), build_spec_html(data, theme, html_layout, orientation, mobile, mobile_width, lang=lang)
+    return build_tech_spec_md(data), build_tech_spec_html(data, theme, html_layout, orientation, mobile, mobile_width, lang=lang)
 
 
 def main() -> int:
@@ -2711,6 +2944,7 @@ def main() -> int:
     parser.add_argument("--formats", default="", help="可选：显式指定输出格式组合（如 md,html,pdf,mobile-png）")
     parser.add_argument("--theme", choices=THEMES, default="", help="覆盖数据文件中的视觉主题（共 5 套）")
     parser.add_argument("--preset", choices=PRESETS, default="", help="覆盖数据文件中的文档原型（plan/spec/tech-spec）")
+    parser.add_argument("--lang", choices=LANGS, default="", help="覆盖界面外壳文案语言（zh / en；当前 en 完整覆盖 tech-spec 外壳与通用导航/打印页脚）")
     parser.add_argument("--html-layout", choices=("paginated", "web"), default="paginated", help="HTML 屏显形态（paginated 分页白卡 / web 无分页流式）")
     parser.add_argument("--orientation", choices=("portrait", "landscape"), default="portrait", help="PDF 页面方向（portrait 竖版 / landscape 横版）")
     parser.add_argument("--mobile-width", type=int, default=390, help="移动端渲染 CSS 逻辑宽度（默认 390px）")
@@ -2730,6 +2964,8 @@ def main() -> int:
         preset = args.preset or data.get("preset") or default_preset
         if preset not in PRESETS:
             raise ValueError(f"未知文档原型：{preset}（可选：{', '.join(PRESETS)}）")
+        lang = args.lang or str(data.get("lang") or "zh").strip().lower()
+        validate_data_schema(data, preset, theme, lang)
 
         targets = set() if args.check_only else _resolve_targets(args)
         want_mobile_html = bool(args.out_mobile_html)
@@ -2747,13 +2983,13 @@ def main() -> int:
         print(f"[ERROR] {exc}", file=sys.stderr)
         return 1
 
-    md_text, html_text = _build_by_preset(preset, data, theme, args.html_layout, args.orientation, mobile=False)
+    md_text, html_text = _build_by_preset(preset, data, theme, args.html_layout, args.orientation, mobile=False, lang=lang)
     need_mobile = ("mobile-png" in targets) or want_mobile_html
     mobile_html_text = ""
     if need_mobile:
         if args.mobile_width < 360:
             print(f"[WARN] --mobile-width={args.mobile_width} < 360，窄屏 360px SVG 缩放后可能略小于 11px")
-        _, mobile_html_text = _build_by_preset(preset, data, theme, "web", args.orientation, mobile=True, mobile_width=args.mobile_width)
+        _, mobile_html_text = _build_by_preset(preset, data, theme, "web", args.orientation, mobile=True, mobile_width=args.mobile_width, lang=lang)
 
     # 无论仅输出 HTML 还是仅输出 PDF，只要涉及 HTML/PDF 渲染均强制执行门禁 4A
     validate_all(
@@ -2800,7 +3036,7 @@ def main() -> int:
         out_png = pathlib.Path(args.out_mobile_png).resolve()
         used_engine, files, total_h = _render_mobile_pngs(
             mobile_html=mobile_html_text, out_png=out_png, width=args.mobile_width,
-            dpr=args.mobile_dpr, split_mode=args.mobile_split, engine=args.engine,
+            dpr=args.mobile_dpr, split_mode=args.mobile_split, engine=args.engine, lang=lang,
         )
         phys_w = int(round(args.mobile_width * args.mobile_dpr))
         print(f"[OK] 已生成移动端长图 PNG（{used_engine} · {args.mobile_width}px@{args.mobile_dpr:g}x={phys_w}px宽 · 总高 {total_h}px · 策略 {args.mobile_split}）：共 {len(files)} 张")

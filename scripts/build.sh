@@ -89,7 +89,7 @@ check() {
 
     # eng-system 专属模板清单检查
     if [[ "$pkg" == "eng-system" ]]; then
-      for t in AGENTS.md.tpl ROADMAP.md.tpl CHANGELOG.md.tpl README.md.tpl milestone.md.tpl research.md.tpl decision.md.tpl architecture.md.tpl eval-spec.md.tpl review.md.tpl gitignore.tpl research-index.md.tpl milestones-index.md.tpl architecture-index.md.tpl; do
+      for t in AGENTS.md.tpl ROADMAP.md.tpl CHANGELOG.md.tpl README.md.tpl milestone.md.tpl research.md.tpl decision.md.tpl architecture.md.tpl rfc.md.tpl eval-spec.md.tpl review.md.tpl gitignore.tpl research-index.md.tpl milestones-index.md.tpl architecture-index.md.tpl rfcs-index.md.tpl; do
         [[ -f "$pkg_dir/templates/$t" ]] || { red "    缺少 templates/$t"; fail=1; }
       done
     fi
@@ -279,6 +279,27 @@ print("  MiniMax 清单通过官方规范校验")
 PYEOF
   [[ $? -eq 0 ]] || fail=1
 
+  echo "== Python 语法静态检查（>=3.10 AST）=="
+  PYTHONDONTWRITEBYTECODE=1 python3 -I - "$PKGS" <<'PYEOF'
+import ast, pathlib, sys
+pkgs = pathlib.Path(sys.argv[1])
+targets = []
+for pat in ("*/skills/*/scripts/**/*.py", "*/scripts/**/*.py", "*/templates/**/*.py.tpl"):
+    targets.extend(sorted(pkgs.glob(pat)))
+targets = sorted(set(targets))
+bad = False
+for t in targets:
+    try:
+        ast.parse(t.read_text(encoding="utf-8"), filename=str(t), feature_version=(3, 10))
+    except SyntaxError as exc:
+        print(f"  [fail] {t.relative_to(pkgs.parent)}: {exc}")
+        bad = True
+if bad:
+    sys.exit(1)
+print(f"  Python 3.10 AST 通过（{len(targets)} 个文件）")
+PYEOF
+  [[ $? -eq 0 ]] || fail=1
+
   echo "== 陈旧产物 =="
   if [[ -d "$ROOT/dist" ]]; then
     red "  dist/ 已废弃（市场清单指向 plugins/），请删除"
@@ -305,6 +326,8 @@ stage_plugin() {
     fi
   done
   find "$dest" -name '.DS_Store' -delete
+  find "$dest" -name '__pycache__' -type d -exec rm -rf {} +
+  find "$dest" -name '*.pyc' -delete
 
   # 产物 README 顶部加横幅，防止有人直接改构建产物
   local en_src="$pkg_dir/README_EN.md"
@@ -340,6 +363,69 @@ inject_version() {
     sed -i.bak -E "s/\"version\"[[:space:]]*:[[:space:]]*\"[^\"]*\"/\"version\": \"$ver\"/" "$f"
     rm -f "$f.bak"
   fi
+}
+
+make_deterministic_zip() {
+  local strip_exec="$1"
+  local src_dir="$2"
+  local zip_path="$3"
+  shift 3
+  rm -f "$zip_path"
+  PYTHONDONTWRITEBYTECODE=1 python3 -I - "$strip_exec" "$src_dir" "$zip_path" "$@" <<'PYEOF'
+import os, pathlib, stat, sys, zipfile
+
+strip_exec = sys.argv[1] == "strip-exec"
+src_dir = pathlib.Path(sys.argv[2]).resolve()
+zip_path = pathlib.Path(sys.argv[3]).resolve()
+entries = sys.argv[4:]
+FIXED_DT = (2026, 1, 1, 0, 0, 0)
+SKIP_NAMES = {".DS_Store", "__pycache__"}
+
+files = []
+for ent in entries:
+    p = src_dir / ent
+    if not p.exists() and not p.is_symlink():
+        continue
+    if p.is_symlink():
+        print(f"  [fail] 确定性打包拒绝软链接：{p}", file=sys.stderr)
+        sys.exit(1)
+    if p.is_file():
+        rp = p.resolve()
+        if not rp.is_relative_to(src_dir):
+            print(f"  [fail] 确定性打包路径越界：{p}", file=sys.stderr)
+            sys.exit(1)
+        if p.name not in SKIP_NAMES and not p.name.endswith(".pyc"):
+            files.append(p)
+    elif p.is_dir():
+        for root, dirs, fnames in os.walk(p, followlinks=False):
+            dirs[:] = sorted(d for d in dirs if d not in SKIP_NAMES and not (pathlib.Path(root) / d).is_symlink())
+            for fn in sorted(fnames):
+                if fn in SKIP_NAMES or fn.endswith(".pyc"):
+                    continue
+                fp = pathlib.Path(root) / fn
+                if fp.is_symlink():
+                    print(f"  [fail] 确定性打包拒绝软链接：{fp}", file=sys.stderr)
+                    sys.exit(1)
+                if not fp.resolve().is_relative_to(src_dir):
+                    print(f"  [fail] 确定性打包路径越界：{fp}", file=sys.stderr)
+                    sys.exit(1)
+                files.append(fp)
+
+files = sorted(set(files), key=lambda x: x.relative_to(src_dir).as_posix())
+with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+    for f in files:
+        arcname = f.relative_to(src_dir).as_posix()
+        zi = zipfile.ZipInfo(filename=arcname, date_time=FIXED_DT)
+        zi.compress_type = zipfile.ZIP_DEFLATED
+        zi.create_system = 3
+        if strip_exec:
+            mode = 0o100644
+        else:
+            st_mode = stat.S_IMODE(f.lstat().st_mode)
+            mode = 0o100755 if (st_mode & 0o111) else 0o100644
+        zi.external_attr = mode << 16
+        zf.writestr(zi, f.read_bytes())
+PYEOF
 }
 
 verify_marketplace_sources() {
@@ -435,22 +521,18 @@ build() {
       mkdir -p "$d/.qoder-plugin"
       cp "$adapters/qoder/.qoder-plugin/plugin.json" "$d/.qoder-plugin/plugin.json"
       inject_version "$d/.qoder-plugin/plugin.json" "$ver"
-      if command -v zip >/dev/null 2>&1; then
-        # ZIP 顶层必须直接是 .qoder-plugin/ 与组件目录，不允许再套一层
-        local zip="$OUT/$pkg/$pkg-$ver-qoder.zip"
-        local entries=(.qoder-plugin README.md LICENSE)
-        for sub in skills templates logos scripts assets examples; do
-          [[ -e "$d/$sub" ]] && entries+=("$sub")
-        done
-        [[ -e "$d/README_CN.md" ]] && entries+=(README_CN.md)
-        ( cd "$d" && zip -qrX "$zip" "${entries[@]}" )
-        if (( $(wc -c < "$zip") > 20*1024*1024 )); then
-          yellow "    警告：$pkg-$ver-qoder.zip 超过 Qoder 20MB 上传上限"
-        fi
-        green "  plugins/$pkg/qoder/ + $pkg-$ver-qoder.zip"
-      else
-        yellow "  缺少 zip 命令，未生成 $pkg-$ver-qoder.zip"
+      # ZIP 顶层必须直接是 .qoder-plugin/ 与组件目录，不允许再套一层（确定性打包）
+      local zip="$OUT/$pkg/$pkg-$ver-qoder.zip"
+      local entries=(.qoder-plugin README.md LICENSE)
+      for sub in skills templates logos scripts assets examples; do
+        [[ -e "$d/$sub" ]] && entries+=("$sub")
+      done
+      [[ -e "$d/README_CN.md" ]] && entries+=(README_CN.md)
+      make_deterministic_zip keep-exec "$d" "$zip" "${entries[@]}"
+      if (( $(wc -c < "$zip") > 20*1024*1024 )); then
+        yellow "    警告：$pkg-$ver-qoder.zip 超过 Qoder 20MB 上传上限"
       fi
+      green "  plugins/$pkg/qoder/ + $pkg-$ver-qoder.zip"
     fi
 
     # MiniMax Code（官方 MiniMax Plugin 包 + 官方市场投稿 ZIP）
@@ -482,26 +564,22 @@ build() {
       # 官方规范不接受依赖可执行位的文件：包内带执行位的文件统一降为 0644，技能正文用显式解释器调用
       find "$d" -type f -perm -u+x -exec chmod 0644 {} +
       [[ -f "$adapters/minimax/README.md" ]] && cp "$adapters/minimax/README.md" "$d/SUBMISSION.md"
-      green "  plugins/$pkg/minimax/"
-      if command -v zip >/dev/null 2>&1; then
-        # ZIP 顶层必须直接是 .minimax-plugin/ 与组件目录，不能再套一层
-        local zip="$OUT/$pkg/$pkg-$ver-minimax.zip"
-        local entries=(.minimax-plugin README.md)
-        [[ -e "$d/icon.png" ]] && entries+=(icon.png)
-        for sub in skills templates logos scripts assets examples; do
-          [[ -e "$d/$sub" ]] && entries+=("$sub")
-        done
-        [[ -e "$d/README_CN.md" ]] && entries+=(README_CN.md)
-        [[ -e "$d/LICENSE" ]] && entries+=(LICENSE)
-        [[ -e "$d/SUBMISSION.md" ]] && entries+=(SUBMISSION.md)
-        ( cd "$d" && zip -qrX "$zip" "${entries[@]}" )
-        if (( $(wc -c < "$zip") > 64*1024*1024 )); then
-          yellow "    警告：$pkg-$ver-minimax.zip 超过官方 64MiB 上传上限"
-        fi
-        green "  plugins/$pkg/$pkg-$ver-minimax.zip"
-      else
-        yellow "  缺少 zip 命令，未生成 $pkg-$ver-minimax.zip"
+      # ZIP 顶层必须直接是 .minimax-plugin/ 与组件目录，不能再套一层（确定性打包）
+      local zip="$OUT/$pkg/$pkg-$ver-minimax.zip"
+      local entries=(.minimax-plugin README.md)
+      [[ -e "$d/icon.png" ]] && entries+=(icon.png)
+      for sub in skills templates logos scripts assets examples; do
+        [[ -e "$d/$sub" ]] && entries+=("$sub")
+      done
+      [[ -e "$d/README_CN.md" ]] && entries+=(README_CN.md)
+      [[ -e "$d/LICENSE" ]] && entries+=(LICENSE)
+      [[ -e "$d/SUBMISSION.md" ]] && entries+=(SUBMISSION.md)
+      make_deterministic_zip strip-exec "$d" "$zip" "${entries[@]}"
+      if (( $(wc -c < "$zip") > 64*1024*1024 )); then
+        yellow "    警告：$pkg-$ver-minimax.zip 超过官方 64MiB 上传上限"
       fi
+      green "  plugins/$pkg/minimax/"
+      green "  plugins/$pkg/$pkg-$ver-minimax.zip"
     fi
 
     # DSH

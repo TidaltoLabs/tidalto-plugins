@@ -2,8 +2,8 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "eng-system",
   "displayName": "Engineering System",
-  "version": "1.0.0",
-  "description": "闭环工程体系技能组（8 个技能）：总控并发托管、骨架与冷热归档、四档调研、ADR 与止损决策、架构约束、设定点里程碑、可机验负反馈 Eval、静态一致性自愈审计。",
+  "version": "1.1.0",
+  "description": "闭环工程体系技能组（8 个技能）：总控并发托管、骨架与冷热归档、四档调研、ADR 与止损决策、架构约束与可选 RFC 提案、设定点里程碑、可机验负反馈 Eval、静态一致性自愈审计。",
   "logo": "logos/logo.svg",
   "suggestedPrompts": [
     "帮我评估这个项目当前处于哪个阶段，接下来应该用哪个工程体系技能",

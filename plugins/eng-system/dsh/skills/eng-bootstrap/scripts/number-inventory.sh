@@ -2,9 +2,9 @@
 # eng-bootstrap · 编号占用预检（可选辅助脚本；入口 C/D 与单点整合分配新号前必跑）
 #
 # 用法:   bash number-inventory.sh [项目根目录 或 docs 目录]    # 默认当前目录
-# 输出:   D<N>/A<N>/R<N>/M<NN>/NN/E<N> 文件编号与 D-<N>/C<N> 引用号的占用清单（合并 docs/archive/ 防旧号重用）、
+# 输出:   D<N>/A<N>/RFC-<NNNN>/R<N>/M<NN>/NN/E<N> 文件编号与 D-<N>/C<N> 引用号的占用清单（合并 docs/archive/ 防旧号重用）、
 #         重复、断号与下一个可用号。并发分支禁止抢号，单点合入前统一运行
-# 编号规则: D/A/R/E 不补零；M<NN> 与调研 NN 补零两位
+# 编号规则: D/A/R/E 不补零；M<NN> 与调研 NN 补零两位；RFC-<NNNN> 补零四位
 # 退出码: 2 用法/目录错误；0 正常
 set -euo pipefail
 
@@ -51,6 +51,7 @@ scan_files() { # $1=标题 $2=活跃目录 $3=文件名正则 $4=号提取sed $5
 
 scan_files "决策文件 D<N>（docs/decisions/）"    "$DOCS/decisions"    'D[0-9]+-.*\.md$' 's/^D0*([0-9]+)-.*/\1/' 'D%s'
 scan_files "架构文件 A<N>（docs/architecture/）" "$DOCS/architecture" 'A[0-9]+-.*\.md$' 's/^A0*([0-9]+)-.*/\1/' 'A%s'
+scan_files "变更提案 RFC-<NNNN>（docs/rfcs/，可选）" "$DOCS/rfcs" 'RFC-[0-9]+-.*\.md$' 's/^RFC-0*([0-9]+)-.*/\1/' 'RFC-%04d'
 scan_files "审查记录 R<N>（docs/reviews/）"      "$DOCS/reviews"      'R[0-9]+-.*\.md$' 's/^R0*([0-9]+)-.*/\1/' 'R%s'
 scan_files "里程碑 M<NN>（docs/milestones/）"    "$DOCS/milestones"   'M[0-9]+-.*\.md$' 's/^M0*([0-9]+)-.*/\1/' 'M%02d'
 scan_files "调研 NN（docs/research/）"           "$DOCS/research"     '[0-9]{2,3}-.*\.md$' 's/^0*([0-9]+)-.*/\1/'  '%02d'

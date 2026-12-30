@@ -9,10 +9,10 @@
 
 **闭环工程体系技能组 · 确定性规格 × 可机验负反馈 × 异步并发托管**
 
-[![Version](https://img.shields.io/badge/version-v1.0.0-0EA5E9)](https://github.com/TidaltoLabs/tidalto-plugins/blob/main/packages/eng-system/VERSION)
+[![Version](https://img.shields.io/badge/version-v1.1.0-0EA5E9)](https://github.com/TidaltoLabs/tidalto-plugins/blob/main/packages/eng-system/VERSION)
 [![Agent Plugins](https://img.shields.io/badge/Agent_Plugins-1.0.0-334155)](https://agent-plugins.org/schemas/1.0.0/plugin.schema.json)
 [![Antigravity Plugin](https://img.shields.io/badge/Antigravity_Plugin-v1-334155)](https://antigravity.google/schemas/v1/plugin.json)
-[![Bundle](https://img.shields.io/badge/skills-8_%7C_templates_14-10B981)](#技能一览)
+[![Bundle](https://img.shields.io/badge/skills-8_%7C_templates_16-10B981)](#技能一览)
 [![License: MIT](https://img.shields.io/badge/license-MIT-64748B)](LICENSE)
 
 简体中文 · [English](README_EN.md) &nbsp;|&nbsp; [安装](#安装) · [技能一览](#技能一览) · [怎么用](#怎么用) · [变更记录](https://github.com/TidaltoLabs/tidalto-plugins/blob/main/packages/eng-system/CHANGELOG.md)
@@ -48,7 +48,7 @@ AI 时代的工程项目通常死于四件事：
 | `eng-bootstrap` | 建骨架（冷启动 / 调研先行 / 补建迁移），控热文档体积上限 | 精简顶层热骨架（`AGENTS` ≤200 行）+ `docs/archive/` |
 | `eng-research` | 事实取证（而非资料汇编），并将 `[待确认]` 对接 Eval 探针 | 四档标注 + 五类谬误 + **推翻 fan-out 回写清单** |
 | `eng-decision` | 高代价取舍留痕、业务/技术止损线与推翻取代 | ADR 六段（含 **Kill Criteria**）+ `superseded` |
-| `eng-architecture` | 固化客观/工程约束 `C<N>` 与契约，对接 Eval 回归守卫 | 约束表（客观/工程 + 机验守卫）+ 追加校准节 |
+| `eng-architecture` | 固化客观/工程约束 `C<N>` 与契约，对接 Eval 回归守卫；`full` 档大型/模糊跨模块需求提供可选 `RFC-<NNNN>` 提案模式 | 约束表（客观/工程 + 机验守卫）+ 追加校准节 + 可选 RFC 模板（衔接/迁移/回滚） |
 | `eng-milestone` | 切分可机验、可并发的设定点与独占写权边界 | 七段设定点结构 + 并发 Shard + 内嵌 Eval 契约 |
 | `eng-eval` | **可机验负反馈传感器**：反 Mock 自嗨、独立验真、防退化与熔断 | L1–L4 真实度分级 + Generator ≠ Verifier + `eval-gate.sh` |
 | `eng-audit` | 静态一致性与热文档体积审计 | **机械六项自愈闭环** + 逻辑四项两阶段人工裁决 |
@@ -75,7 +75,7 @@ AI 时代的工程项目通常死于四件事：
 | **探索验证期（尚无外部用户/商业闭环）** | 最小目标 + 1–3 条真实 `eng-eval` + 止损条件 | ❌ **锁定轻量档**：禁止提前拆多仓与铺开全套重体系 |
 | 一次性脚本 / 单文件 | 一行决策 + 1 条真实运行验证命令 | 骨架、里程碑、audit |
 | 小工具（≤3 里程碑） | 精简骨架 + `M<NN>` 设定点与 Eval 契约 | 独立架构规格（单模块时）、audit 冻结 |
-| 长期维护 / 多 Agent 并发体系 | 完整 8 个技能（按需触发） | — |
+| 长期维护 / 多 Agent 并发体系 | 完整 8 个技能（按需触发；大型/模糊跨模块变更推荐可选 `docs/rfcs/RFC-<NNNN>`） | — |
 
 ### 每个技能都可以单独触发
 
@@ -108,7 +108,7 @@ AI 时代的工程项目通常死于四件事：
 
 Qoder 公开市场采用**发布中心审核制**，不读取 GitHub 仓库的市场清单，因此不走「添加插件市场」路径，而是使用构建产物安装或提审：
 
-1. **获取 ZIP**：运行 `./scripts/build.sh` 后，`plugins/eng-system/` 下会生成 `eng-system-<version>-qoder.zip`——顶层直接包含 `.qoder-plugin/plugin.json` 与 `skills/`、`templates/` 等组件目录（需本机有 `zip` 命令；缺失时构建会提示并跳过打包）
+1. **获取 ZIP**：运行 `./scripts/build.sh` 后，`plugins/eng-system/` 下会生成 `eng-system-<version>-qoder.zip`——顶层直接包含 `.qoder-plugin/plugin.json` 与 `skills/`、`templates/` 等组件目录（由 Python 标准库确定性打包，无需外部 `zip` 命令）
 2. **本地安装**：将 ZIP 作为本地插件导入 Qoder，安装到用户级插件缓存（默认 `~/.qoder/plugins/cache/local/eng-system/<version>/`；Qoder CN 为 `~/.qoder-cn/plugins/cache/local/...`）
 3. **生效验证**：重启 Qoder（或先在插件列表确认版本），新开会话用触发语验证——如「这个项目该从哪看起」命中 `eng-system`，「帮我拆里程碑」命中 `eng-milestone`
 4. **升级**：新版本构建后重新导入同名 ZIP，新旧版本按版本目录并存并启用新版本
@@ -168,7 +168,7 @@ tidalto-plugins/
 ├── packages/eng-system/         # 唯一手写源
 │   ├── README.md / README_EN.md
 │   ├── CHANGELOG.md
-│   ├── VERSION                  # 版本号单一来源（v1.0.0）
+│   ├── VERSION                  # 版本号单一来源（v1.1.0）
 │   ├── skills/                  # 8 个技能 + 4 个可选机械脚本
 │   │   ├── eng-system/SKILL.md
 │   │   ├── eng-bootstrap/       # + scripts/number-inventory.sh
@@ -214,4 +214,4 @@ tidalto-plugins/
 
 ---
 
-当前版本 **v1.0.0**（单一来源：[VERSION](VERSION)）· 变更历史与迁移指南见 [CHANGELOG.md](CHANGELOG.md) · License: MIT
+当前版本 **v1.1.0**（单一来源：[VERSION](VERSION)）· 变更历史与迁移指南见 [CHANGELOG.md](CHANGELOG.md) · License: MIT

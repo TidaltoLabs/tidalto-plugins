@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "formal-doc-studio",
   "displayName": "Formal Doc Studio",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "A formal, conservative, and rigorous document studio (5 themes × 3 presets) compiling a single JSON/YAML source into Markdown, paginated or continuous offline HTML, portrait/landscape A4 PDF, and mobile long-image PNG (390px@2x) with 6 automated DOM/SVG layout gates.",
   "author": "TidaltoLabs",
   "icon": "icon.png",

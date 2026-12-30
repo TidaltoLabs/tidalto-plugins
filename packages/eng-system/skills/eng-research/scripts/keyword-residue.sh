@@ -32,7 +32,7 @@ for kw in "$@"; do
     -o -type f -name '*.md' -print | sort | while IFS= read -r f; do
     LC_ALL=C awk -v kw="$kw" '
       /^[[:space:]]*(```|~~~)/ { fence = !fence; next }
-      !fence && index($0, kw) && $0 !~ /修订|superseded|已被|取代|对前序|校准|原假设|废弃|🔁/ {
+      !fence && index($0, kw) && $0 !~ /修订|superseded|已被|取代|对前序|校准|原假设|废弃|否决|撤回|🔁|status:[[:space:]]*(rejected|withdrawn|implemented|superseded)/ {
         print FILENAME ":" FNR ": " $0
       }' "$f"
   done >> "$OUT"

@@ -22,7 +22,7 @@ description: 当用户要从品牌需求开始设计网站 Logo、讨论配色�
 ## 3. 按定稿导出
 
 1. 复制 [配置模板](../../templates/brand.json)，填入准确素材、文案、字体、色板和组合方式。只有实际获得确认的项目才把对应 `approval` 设为 `true`。
-2. 在 Windows PowerShell 7 中运行 [导出脚本](../../scripts/export-brand-kit.ps1)，传入配置文件和一个新输出目录。评审阶段加 `-PreviewOnly`，只保留预览。最终导出需要五项确认，包括用户认可样张。将确认的决定填入 [讨论记录](../../templates/discussion.md)，最终导出用 `-DiscussionPath` 将它收入交付目录。
+2. 优先使用跨平台 Python 脚本 [export_brand_kit.py](../../scripts/export_brand_kit.py)（macOS / Linux / Windows 通用，需 Python `>= 3.10` 与 `Pillow`）：`python3 scripts/export_brand_kit.py --config <brand.json> --output-dir <新目录>`；评审阶段加 `--preview-only` 只保留预览；最终导出需五项确认并可用 `--discussion` 收入 [讨论记录](../../templates/discussion.md)。Windows 环境也可继续使用 PowerShell 7 [导出脚本](../../scripts/export-brand-kit.ps1)（`-PreviewOnly` / `-DiscussionPath`）。
 3. 核对源图归档、透明母图、PNG 尺寸、两套 ICO、独立字图和组合图。检查两种底色、最小尺寸、文案拼写、字形与间距。链接到保留的定稿与品牌总 README。
 4. 根据用户反馈更新配置与样张。若改动已确认的项目，清除对应确认及 `proof`，重新查看受影响的样张。将正式输出写入新目录，避免覆盖已确认版本。文档中的清单应按实际产物生成。
 

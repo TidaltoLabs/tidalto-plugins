@@ -25,12 +25,12 @@ This repository is the official **TidaltoLabs** Agent Plugin Marketplace (evolve
 
 | Plugin | Version | Summary | Skills | Claude Code | Codex / Cursor / Copilot | Antigravity | ZCode | DSH | Qoder | MiniMax Code | Docs |
 |---|---:|---|---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|---|
-| **[eng-system](packages/eng-system/README_EN.md)** | `1.0.0` | Closed-loop engineering skill suite: orchestrated concurrent routing, hot/cold skeleton bootstrap, graded research, ADRs with kill criteria, architecture specs, milestone setpoints, machine-verifiable Eval feedback, and consistency audits | 8 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | [EN](packages/eng-system/README_EN.md) · [中文](packages/eng-system/README.md) |
-| **[brand-kit-maker](packages/brand-kit-maker/README_EN.md)** | `0.1.2` | Interactive brand discovery & sign-off workflow for logo, palette, copy, and typography, with PowerShell brand-kit export | 1 | ✅ | ✅ | — | — | — | — | — | [EN](packages/brand-kit-maker/README_EN.md) · [中文](packages/brand-kit-maker/README.md) |
-| **[formal-doc-studio](packages/formal-doc-studio/README_EN.md)** | `0.2.0` | Serious formal document studio (5 themes × 3 presets): compiles single-source JSON/YAML on demand into Markdown, paginated/continuous offline HTML, portrait/landscape A4 PDF, and mobile long-image PNG (390px@2x) with 6 automated DOM/SVG layout gates | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | [EN](packages/formal-doc-studio/README_EN.md) · [中文](packages/formal-doc-studio/README.md) |
+| **[eng-system](packages/eng-system/README_EN.md)** | `1.1.0` | Closed-loop engineering skill suite: orchestrated concurrent routing, hot/cold skeleton bootstrap, graded research, ADRs with kill criteria, architecture specs & optional RFC proposals, milestone setpoints, machine-verifiable Eval feedback, and consistency audits | 8 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | [EN](packages/eng-system/README_EN.md) · [中文](packages/eng-system/README.md) |
+| **[brand-kit-maker](packages/brand-kit-maker/README_EN.md)** | `0.2.0` | Interactive brand discovery & sign-off workflow for logo, palette, copy, and typography, with cross-platform Python Pillow & PowerShell 7 brand-kit export | 1 | ✅ | ✅ | ✅ | — | — | — | — | [EN](packages/brand-kit-maker/README_EN.md) · [中文](packages/brand-kit-maker/README.md) |
+| **[formal-doc-studio](packages/formal-doc-studio/README_EN.md)** | `0.3.0` | Serious formal document studio (5 themes × 3 presets × zh/en UI): compiles single-source JSON/YAML on demand into Markdown, paginated/continuous offline HTML, portrait/landscape A4 PDF, and mobile long-image PNG (390px@2x) with pre-flight schema validation & 6 automated DOM/SVG layout gates | 1 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | [EN](packages/formal-doc-studio/README_EN.md) · [中文](packages/formal-doc-studio/README.md) |
 
-> **Why is `brand-kit-maker` currently scoped to Claude Code & Codex?**
-> Its interactive design phase relies on native image generation and visual proof review inside the host session, so it currently targets Claude Code and Codex. Its export scripts run on Windows PowerShell 7. Support for additional hosts may be added later.
+> **Why is `brand-kit-maker` scoped to Claude Code, Codex & Antigravity?**
+> Its interactive design phase relies on native image generation and visual proof review inside the host session, so it targets Claude Code, Codex, and Antigravity. Export scripts now ship in both cross-platform Python (`Pillow`) and Windows PowerShell 7.
 
 ---
 
@@ -72,6 +72,7 @@ Install directly via the GitHub subdirectory URL (syncs automatically across App
 
 ```bash
 agy plugin install https://github.com/TidaltoLabs/tidalto-plugins/tree/main/plugins/eng-system/antigravity
+agy plugin install https://github.com/TidaltoLabs/tidalto-plugins/tree/main/plugins/brand-kit-maker/antigravity
 agy plugin install https://github.com/TidaltoLabs/tidalto-plugins/tree/main/plugins/formal-doc-studio/antigravity
 ```
 
@@ -140,7 +141,7 @@ tidalto-plugins/
 ├── .agents/plugins/marketplace.json   # Codex / Cursor / Copilot catalog
 ├── marketplace.json                   # ZCode root catalog
 ├── packages/                          # Single source of truth (one dir per plugin)
-│   ├── eng-system/                    # v1.0.0: 8 skills + 14 templates + logos + 7 adapters
+│   ├── eng-system/                    # v1.1.0: 8 skills + 16 templates + logos + 7 adapters
 │   │   ├── VERSION
 │   │   ├── CHANGELOG.md
 │   │   ├── README.md / README_EN.md
@@ -148,7 +149,7 @@ tidalto-plugins/
 │   │   ├── templates/
 │   │   ├── logos/
 │   │   └── adapters/
-│   ├── brand-kit-maker/               # v0.1.2: brand-kit skill + templates + scripts + fonts + example + logos + 2 adapters
+│   ├── brand-kit-maker/               # v0.2.0: brand-kit skill + templates + Python/PS7 scripts + fonts + example + logos + 3 adapters
 │   │   ├── VERSION
 │   │   ├── README.md / README_EN.md
 │   │   ├── skills/
@@ -157,7 +158,7 @@ tidalto-plugins/
 │   │   ├── assets/
 │   │   ├── examples/
 │   │   └── adapters/
-│   └── formal-doc-studio/             # v0.2.0: 1 skill + 3 check/scaffold/DOM-audit scripts + 4 templates + logos + 7 adapters
+│   └── formal-doc-studio/             # v0.3.0: 1 skill + 3 check/scaffold/DOM-audit scripts + 4 templates + logos + 7 adapters
 │       ├── VERSION
 │       ├── CHANGELOG.md
 │       ├── README.md / README_EN.md

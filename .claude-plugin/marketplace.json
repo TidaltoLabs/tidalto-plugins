@@ -11,7 +11,7 @@
     {
       "name": "eng-system",
       "source": "./plugins/eng-system/claude",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "displayName": "Engineering System",
       "icon": "https://raw.githubusercontent.com/TidaltoLabs/tidalto-plugins/main/packages/eng-system/logos/logo.png",
       "description": "八个闭环工程体系技能：eng-system / eng-bootstrap / eng-research / eng-decision / eng-architecture / eng-milestone / eng-eval / eng-audit。",
@@ -27,6 +27,7 @@
         "engineering",
         "closed-loop",
         "eval",
+        "rfc",
         "documentation",
         "workflow"
       ]
@@ -34,13 +35,13 @@
     {
       "name": "brand-kit-maker",
       "source": "./plugins/brand-kit-maker/claude",
-      "version": "0.1.2",
+      "version": "0.2.0",
       "displayName": "品牌制作套件",
       "icon": "https://raw.githubusercontent.com/TidaltoLabs/tidalto-plugins/main/packages/brand-kit-maker/logos/logo.png",
-      "description": "从品牌需求和设计讨论出发，定稿 Logo、配色、文案与字体，并导出站点品牌套件（需宿主具备生图能力，面向 Claude Code / Codex）。",
+      "description": "从品牌需求和设计讨论出发，定稿 Logo、配色、文案与字体，并跨平台导出完整站点品牌套件（需宿主具备生图能力，面向 Claude Code / Codex / Antigravity；支持 Python Pillow / PowerShell 7）。",
       "description_i18n": {
-        "en": "Guide brand discovery, finalize logo, palette, copy, and typography, and export a complete web brand kit (requires image generation; built for Claude Code & Codex).",
-        "zh-CN": "从品牌需求和设计讨论出发，定稿 Logo、配色、文案与字体，并导出站点品牌套件（需宿主具备生图能力，面向 Claude Code / Codex）。"
+        "en": "Guide brand discovery, finalize logo, palette, copy, and typography, and export a complete web brand kit cross-platform via Python Pillow or PowerShell 7 (requires image generation; built for Claude Code, Codex & Antigravity).",
+        "zh-CN": "从品牌需求和设计讨论出发，定稿 Logo、配色、文案与字体，并跨平台导出完整站点品牌套件（需宿主具备生图能力，面向 Claude Code / Codex / Antigravity；支持 Python Pillow / PowerShell 7）。"
       },
       "author": {
         "name": "TidaltoLabs"
@@ -57,7 +58,7 @@
     {
       "name": "formal-doc-studio",
       "source": "./plugins/formal-doc-studio/claude",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "displayName": "Formal Doc Studio",
       "icon": "https://raw.githubusercontent.com/TidaltoLabs/tidalto-plugins/main/packages/formal-doc-studio/logos/logo.png",
       "description": "严肃正式文档多载体编排套件（5 套主题 × 3 原型）：单一 JSON/YAML 真源按需产出 Markdown、双轨/无分页离线 HTML、A4 竖横版 PDF 与移动端窄屏长图 PNG，内置环境检查及 6 项 DOM/SVG 门禁。",

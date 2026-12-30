@@ -75,6 +75,7 @@ description: 建立、补建或原地升档闭环工程骨架（精简 AGENTS.md
 ├── evals/               # 可选：跨里程碑持续复用的机验 Eval 套件（E<N>-slug）
 ├── docs/
 │   ├── architecture/    # A<N>-slug（跨模块约束 C<N> 与契约）
+│   ├── rfcs/            # 可选（full 档按需启用，不初始化空目录）：RFC-<NNNN>-slug
 │   ├── research/        # NN-slug（四档取证）
 │   ├── milestones/      # M<NN>-slug（设定点、写权 Shard 与 eval-manifest）
 │   ├── decisions/       # D<N>-slug（高代价 ADR 与止损条件）
@@ -158,7 +159,7 @@ z — 里程碑/批次内增量迭代
 ```text
 [ ] 已选定正确入口（A/B/C/D）并在 AGENTS.md 声明 tier 档位
 [ ] AGENTS.md 精炼（≤200 行），含明确不做的事、闭环熔断与机验 Eval 基准
-[ ] 目录命名统一为 A<N> / M<NN> / D<N> / R<N> / E<N> / NN，含 reviews/ 与 archive/ 约定
+[ ] 目录命名统一为 A<N> / M<NN> / D<N> / R<N> / E<N> / NN（full 档按需可选 RFC-<NNNN>），含 reviews/ 与 archive/ 约定
 [ ] 并发项目已明确 y 位绑发布批次（或排队发版），无版本号倒挂隐患
 [ ] 顶层文件职责无重叠，探索期 README 无指向未建文件的死链
 [ ] 已运行 mechanical-check.sh（及入口 C/D 的 number-inventory.sh）实测退出码 0

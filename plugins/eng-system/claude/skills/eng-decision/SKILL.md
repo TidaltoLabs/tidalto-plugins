@@ -15,6 +15,8 @@ description: 记录高代价架构选型、合法 Re-baseline 与方向止损决
 
 **判据：存在明显取舍代价、合法基线调整（Re-baseline）或方向止损风险的决策，才独立成文。** 低成本细节记一行索引或代码注释即可，严禁为引入普通三方库制造低价值 ADR 噪声。
 
+> **与可选 `RFC-<NNNN>` 的防双写界限**：若大型跨模块变更已通过 `docs/rfcs/RFC-<NNNN>` 定稿且 §五 已写透备选方案、放弃代价与 Kill Criteria，直接在 `ROADMAP.md` 索引该 RFC 即可，**禁止再重复建内容雷同的 `D<N>`**；纯选型、Re-baseline 与方向止损仍独立归 `D<N>`。
+
 | 独立成文（`D<N>`） | 只在 `ROADMAP` 索引记一行或无需建档 |
 |---|---|
 | 「放弃方案 A，接受代价 X」 | 「引入某个可随时替换的工具库」 |
@@ -31,7 +33,7 @@ docs/decisions/D<N>-<slug>.md
 ```
 
 - `N` 顺序号**不补零**（`D2`、`D12`），禁止复用；并发分支不得自抢号，须先写入 `.eng-pending/M<NN>-decision-<slug>.md`（临时占位 `D-PENDING-M<NN>-<slug>`），合入单点统一预检分配（`bash <eng-bootstrap 技能目录>/scripts/number-inventory.sh [项目根]`）。
-- 区分 `D-<N>`（`ROADMAP.md` 决策表短条目）与 `D<N>`（独立文件）；架构用 `A<N>`、审查用 `R<N>`、Eval 套件用 `E<N>`，永不混号。
+- 区分 `D-<N>`（`ROADMAP.md` 决策表短条目）与 `D<N>`（独立文件）；架构用 `A<N>`、可选变更提案用 `RFC-<NNNN>`（4 位补零）、审查用 `R<N>`、Eval 套件用 `E<N>`，永不混号。
 
 ---
 

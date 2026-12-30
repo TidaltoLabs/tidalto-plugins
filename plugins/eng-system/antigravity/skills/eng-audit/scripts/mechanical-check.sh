@@ -3,7 +3,7 @@
 #
 # 用法:   bash mechanical-check.sh [扫描根目录]     # 默认当前目录
 # 覆盖:   ① 双链完整性与同名歧义（剔除围栏与行内码，保留 文件:行号）
-#         ② 编号一致性（联合活跃区与 docs/archive/：D-<N>、约束表 C<N> 及 D/A/R/M/NN/E 重复与断号）
+#         ② 编号一致性（联合活跃区与 docs/archive/：D-<N>、约束表 C<N> 及 D/A/RFC/R/M/NN/E 重复与断号；不误伤正文 IETF RFC 号）
 #         ③ frontmatter 必填与枚举校验（docs/**/*.md 与 evals/E<N>-*.md，无 SIGPIPE 隐患）
 #         ④ 路径引用存在性（剔除行内码，支持带点文件名如 changelog-v0.x.md）
 #         ⑤ 版本映射行与 M<NN> version_range 提取（兼容 0.x 与 1.x+）
@@ -181,6 +181,7 @@ check_files() { # $1=标签 $2=活跃目录 $3=文件名正则 $4=号提取sed
   echo "  $label: 已用 $(printf '%s ' $all_nums)"
 }
 check_files "architecture/A<N>" "$ROOT/docs/architecture" 'A[0-9]+-.*\.md$' 's/^A0*([0-9]+)-.*/\1/'
+check_files "rfcs/RFC-<NNNN>"   "$ROOT/docs/rfcs"         'RFC-[0-9]+-.*\.md$' 's/^RFC-0*([0-9]+)-.*/\1/'
 check_files "decisions/D<N>"    "$ROOT/docs/decisions"    'D[0-9]+-.*\.md$' 's/^D0*([0-9]+)-.*/\1/'
 check_files "reviews/R<N>"      "$ROOT/docs/reviews"      'R[0-9]+-.*\.md$' 's/^R0*([0-9]+)-.*/\1/'
 check_files "milestones/M<NN>"  "$ROOT/docs/milestones"   'M[0-9]+-.*\.md$' 's/^M0*([0-9]+)-.*/\1/'
@@ -188,8 +189,8 @@ check_files "research/NN"       "$ROOT/docs/research"     '[0-9]{2,3}-.*\.md$' '
 check_files "evals/E<N>"        "$ROOT/evals"             'E[0-9]+-.*\.md$' 's/^E0*([0-9]+)-.*/\1/'
 
 echo "== 3/6 frontmatter 必填与枚举（docs/** 与 evals/E<N>-*.md）=="
-VALID_TYPES="^(research-report|design-spec|milestone|decision|eval-spec|review-record|index|roadmap|changelog|agents-guide|project-readme)$"
-VALID_STATUS="^(draft|draft-v[0-9]+(\.[0-9]+)?|active|accepted|verifying|blocked|completed|superseded)$"
+VALID_TYPES="^(research-report|design-spec|rfc|milestone|decision|eval-spec|review-record|index|roadmap|changelog|agents-guide|project-readme)$"
+VALID_STATUS="^(draft|draft-v[0-9]+(\.[0-9]+)?|in-review|active|accepted|verifying|blocked|completed|implemented|rejected|withdrawn|superseded)$"
 
 check_fm_file() {
   local f="$1" rel="${1#"$ROOT"/}"
@@ -197,8 +198,8 @@ check_fm_file() {
     add_err "[frontmatter] $rel:1 缺 frontmatter"
     return 0
   fi
-  # 用 awk 精准截取闭合 --- 内前 30 行，彻底避免 sed | head 的 SIGPIPE 崩溃
-  block="$(LC_ALL=C awk 'NR==1{next} /^[[:space:]]*---[[:space:]]*$/{closed=1; exit} NR<=31{print} END{if(!closed) print "__UNCLOSED__"}' "$f")"
+  # 用 awk 精准截取闭合 --- 内前 100 行，彻底避免 sed | head 的 SIGPIPE 崩溃与长 related 截断
+  block="$(LC_ALL=C awk 'NR==1{next} /^[[:space:]]*---[[:space:]]*$/{closed=1; exit} NR<=101{print} END{if(!closed) print "__UNCLOSED__"}' "$f")"
   if printf '%s\n' "$block" | grep -qx '__UNCLOSED__'; then
     add_err "[frontmatter] $rel:1 frontmatter 未闭合"
     return 0
@@ -213,6 +214,61 @@ check_fm_file() {
   fstatus="$(printf '%s\n' "$block" | sed -nE 's/^status:[[:space:]]*([^[:space:]#]+).*/\1/p' | head -n1 | tr -d "\"'")"
   if [ -n "$fstatus" ] && ! printf '%s' "$fstatus" | grep -qE "$VALID_STATUS"; then
     add_err "[frontmatter] $rel:1 非法 status 值: $fstatus"
+  fi
+  # accepted RFC 定稿硬门禁：禁止残留模糊占位词或未关闭阻断开放问题（支持嵌套围栏、数字/中文标题与按列精确校验）
+  if [ "$ftype" = "rfc" ] && [ "$fstatus" = "accepted" ]; then
+    LC_ALL=C awk '
+      {
+        line = $0
+        sub(/\r$/, "", line)
+        # 追踪开围栏字符与长度，防止 4 反引号内嵌 3 反引号提前翻转
+        if (match(line, /^[[:space:]]*(```+|~~~+)/)) {
+          tok = substr(line, RSTART, RLENGTH)
+          sub(/^[[:space:]]+/, "", tok)
+          ch = substr(tok, 1, 1)
+          len = length(tok)
+          if (!in_fence) {
+            in_fence = 1; f_ch = ch; f_len = len; next
+          } else if (ch == f_ch && len >= f_len && line ~ /^[[:space:]]*(```+|~~~+)[[:space:]]*$/) {
+            in_fence = 0; next
+          }
+        }
+        if (in_fence) next
+        if (line ~ /^[[:space:]]*>/) next
+        clean = line
+        gsub(/`[^`]*`/, "", clean)
+        # 剔除中文引号内元描述（如：禁止出现“视情况”）
+        clean_ph = clean
+        gsub(/“[^”]*”/, "", clean_ph)
+        gsub(/「[^」]*」/, "", clean_ph)
+        if (clean_ph ~ /(^|[^A-Za-z0-9_])TBD([^A-Za-z0-9_]|$)/ || clean_ph ~ /待定|待补充|待讨论|待后续确定|视情况|尽量|原则上/) {
+          print "PLACEHOLDER:" NR ":" line
+        }
+        if (line ~ /^##[[:space:]]+.*开放问题/) { in_s7 = 1; next }
+        if (in_s7 && line ~ /^##[[:space:]]+/) { in_s7 = 0 }
+        if (in_s7 && line ~ /^\|/ && line !~ /^\|[[:space:]:|-]+\|$/ && line !~ /阻塞级别/) {
+          n = split(clean, cols, "|")
+          # 表头顺序：| # | 开放问题 | 阻塞级别 | 责任人 | 状态与最终决议 |
+          lvl = (n >= 4) ? cols[4] : clean
+          st  = (n >= 6) ? cols[6] : clean
+          if (lvl ~ /阻断/ && lvl !~ /非阻断|不阻断/) {
+            closed_ok = (st ~ /已解决|已关闭|已裁定/) || (st ~ /通过/ && st !~ /未通过|不通过|未获通过/)
+            if (!closed_ok) {
+              print "OPENBLOCK:" NR ":" line
+            }
+          }
+        }
+      }
+    ' "$f" | while IFS= read -r hit; do
+      kind="${hit%%:*}"
+      rest="${hit#*:}"
+      ln="${rest%%:*}"
+      if [ "$kind" = "PLACEHOLDER" ]; then
+        add_err "[RFC定稿] $rel:$ln accepted RFC 不得残留模糊占位词（TBD/待定/待补充/待讨论/待后续确定/视情况/尽量/原则上）"
+      elif [ "$kind" = "OPENBLOCK" ]; then
+        add_err "[RFC定稿] $rel:$ln accepted RFC 存在未关闭的阻断开放问题"
+      fi
+    done
   fi
 }
 

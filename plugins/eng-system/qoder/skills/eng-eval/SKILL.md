@@ -71,10 +71,11 @@ Eval 的本体是**可执行的校验命令与探针**，不是又一套无人�
 执行 Eval 命令前，Verifier 必须先基于开工时主线固化的 `base_commit` 执行 Diff 核查：
 
 ```bash
-git diff <base_commit>..HEAD -- docs/milestones/M<NN>-*.md evals/ tests/
+# 推荐：使用 eval-gate.sh 自动化步骤 0 审计（命中契约修改或新增 Mock/SKIP 一票否决）
+bash <技能目录>/scripts/eval-gate.sh --check-tamper <base_commit> --cwd .
 ```
 
-- **一票否决（直接判 FAIL 并触发熔断上报）**：① 无人类审批记录却修改/删除了原设定点 Eval 断言、放宽了阈值或删掉了 L2–L4 条目；② 在标为 L2–L4 的测试脚本中偷偷将真实依赖替换为 Mock（如 `unittest.mock` / `jest.mock` / 跳过断言）。
+- **一票否决（直接判 FAIL 并触发熔断上报）**：① 无人类审批记录却修改/删除了原设定点 Eval 断言、放宽了阈值或删掉了 L2–L4 条目；② 在标为 L2–L4 的测试脚本中偷偷将真实依赖替换为 Mock（如 `unittest.mock` / `jest.mock` / `vi.mock` / `sinon.stub` / `SKIP:`）。
 - **合规证据要求**：验收记录必须包含**契约 Diff 复核结果、运行时间、Commit SHA、CWD、完整执行命令、退出码与关键指标输出**（并行分支对共享 `evals/E<N>` 的验收行写入 `.eng-pending/M<NN>-eval-e<N>.md`，由单点整合追加）。
 
 ---
@@ -107,11 +108,13 @@ git diff <base_commit>..HEAD -- docs/milestones/M<NN>-*.md evals/ tests/
 本技能自带零网络 POSIX 执行器（内置 `</dev/null` 与独立 fd 隔离防 stdin 吞噬、超时 watchdog、严格 `L1–L4` 校验与完整证据落盘）：
 
 ```bash
-# 推荐：直接执行 Markdown 中的 ```eval-manifest 代码块（单一源，免双写）
+# 推荐：联合步骤 0 防篡改审计 + 直接执行 Markdown 中的 ```eval-manifest 代码块
 bash <技能目录>/scripts/eval-gate.sh --from-md docs/milestones/M01-auth.md \
-  --timeout 180 --require-l2 --save-evidence .eng-eval-logs/M01-evidence.txt
+  --check-tamper <base_commit> --timeout 180 --require-l2 \
+  --save-evidence .eng-eval-logs/M01-evidence.txt
 
-# 也支持独立清单文件或 stdin（`-`）及 --cwd / --fail-fast
+# 也支持独立防篡改审计、独立清单文件、stdin（`-`）及 --cwd / --fail-fast
+bash <技能目录>/scripts/eval-gate.sh --check-tamper <base_commit> --cwd .
 bash <技能目录>/scripts/eval-gate.sh evals/E1.eval --cwd . --fail-fast
 ```
 

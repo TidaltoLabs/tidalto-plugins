@@ -82,6 +82,7 @@ related: ["[[相关文档]]"]
 ① 新调研「对前序的修订」表           ← 记录推翻证据
 ② 历史调研正文                         ← 仅改事实性错误，结论性推翻保留原正文
 ③ 架构文档（docs/architecture/）       ← 追加「校准」节，旧 C<N> 标废弃并升 draft-vN
+③b 活跃变更提案（docs/rfcs/，若有）    ← 仅针对 draft/in-review/accepted：同步修订或标 superseded（终结态历史档案不动）
 ④ 决策记录（docs/decisions/）          ← 已冻结标 superseded 并加指针
 ⑤ ROADMAP 决策索引 / 活跃摘要          ← 旧条目标 🔁 并注明取代者
 ⑥ 受影响里程碑设定点与独立 Eval 套件    ← 同步修订 M<NN>、evals/E<N>-*.md 及配套脚本/清单，重签 base_commit

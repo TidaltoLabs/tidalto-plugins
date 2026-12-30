@@ -6,7 +6,7 @@
 
 **Formal Document Studio · Single-Source Multi-Format Output × Decoupled Presets & Themes × Dual-Media Offline HTML × Automated DOM/SVG Gates**
 
-[![Version](https://img.shields.io/badge/version-v0.2.0-0EA5E9)](https://github.com/TidaltoLabs/tidalto-plugins/blob/main/packages/formal-doc-studio/VERSION)
+[![Version](https://img.shields.io/badge/version-v0.3.0-0EA5E9)](https://github.com/TidaltoLabs/tidalto-plugins/blob/main/packages/formal-doc-studio/VERSION)
 [![Agent Plugins](https://img.shields.io/badge/Agent_Plugins-1.0.0-334155)](https://agent-plugins.org/schemas/1.0.0/plugin.schema.json)
 [![Antigravity Plugin](https://img.shields.io/badge/Antigravity_Plugin-v1-334155)](https://antigravity.google/schemas/v1/plugin.json)
 [![Bundle](https://img.shields.io/badge/skills-1_%7C_templates_4-10B981)](#package-layout-inside-tidalto-plugins)
@@ -108,13 +108,13 @@ This plugin is distributed via the **TidaltoLabs/tidalto-plugins** marketplace r
 | **Claude Code** | `.claude-plugin/marketplace.json` | `claude plugin marketplace add TidaltoLabs/tidalto-plugins` → `claude plugin install formal-doc-studio@tidalto-plugins` (`/plugin ...` works in-session too) |
 | **Codex CLI** | `.agents/plugins/marketplace.json` | `codex plugin marketplace add TidaltoLabs/tidalto-plugins` → `codex plugin add formal-doc-studio@tidalto-plugins` |
 | **ZCode** | `.claude-plugin/marketplace.json` (preferred) & root `marketplace.json` | Plugin Marketplace → Add → Add plugin marketplace → enter `TidaltoLabs/tidalto-plugins` (**UI only, no CLI**) |
-| **Qoder** | none (review-based publishing center; GitHub marketplace manifests are not read) | import the built `plugins/formal-doc-studio/formal-doc-studio-0.2.0-qoder.zip` locally (`.qoder-plugin/plugin.json` at the ZIP top level); once listed, search `formal-doc-studio` in the Qoder plugin marketplace |
+| **Qoder** | none (review-based publishing center; GitHub marketplace manifests are not read) | import the built `plugins/formal-doc-studio/formal-doc-studio-0.3.0-qoder.zip` locally (`.qoder-plugin/plugin.json` at the ZIP top level); once listed, search `formal-doc-studio` in the Qoder plugin marketplace |
 | **MiniMax Code** | `.agents/plugins/marketplace.json` (read by the "add marketplace" entry); the official marketplace is review-based via the submission form | "Import from a Git repository" must point at the product subdirectory `.../tree/main/plugins/formal-doc-studio/minimax` (the repo root fails); or copy `plugins/formal-doc-studio/minimax/` into `~/.minimax/plugins/formal-doc-studio/`; once listed, search `formal-doc-studio` in the MiniMax Code plugin marketplace |
 | **Cursor / Copilot** | same as Codex (Agent Plugins 1.0) | add `TidaltoLabs/tidalto-plugins` in the plugin panel |
 | **Antigravity** | not on a marketplace yet | CLI install from GitHub subdir: `agy plugin install https://github.com/TidaltoLabs/tidalto-plugins/tree/main/plugins/formal-doc-studio/antigravity` (syncs automatically to App / IDE; or copy `plugins/formal-doc-studio/antigravity/` to `~/.gemini/config/plugins/formal-doc-studio/` or a project's `.agents/plugins/formal-doc-studio/`) |
 | **DSH** | not on a marketplace yet | bundle install: `dsh plugin --profile web add "git+https://github.com/TidaltoLabs/tidalto-plugins.git#main&path:plugins/formal-doc-studio/dsh"` (or a local repo path); zero-install in [adapters/dsh/README.md](adapters/dsh/README.md) |
 
-> Each manifest points at its host directory: Claude → `plugins/formal-doc-studio/claude/`, Codex/Cursor/Copilot → `plugins/formal-doc-studio/agent-plugins/`, ZCode → `plugins/formal-doc-studio/zcode/`, Qoder → `plugins/formal-doc-studio/qoder/` (plus `formal-doc-studio-0.2.0-qoder.zip`), MiniMax Code → `plugins/formal-doc-studio/minimax/` (plus `formal-doc-studio-0.2.0-minimax.zip`). Antigravity installs directly from `plugins/formal-doc-studio/antigravity/` (**do not pass the bare repo root URL**, or `agy` bulk-scans `plugins/`).
+> Each manifest points at its host directory: Claude → `plugins/formal-doc-studio/claude/`, Codex/Cursor/Copilot → `plugins/formal-doc-studio/agent-plugins/`, ZCode → `plugins/formal-doc-studio/zcode/`, Qoder → `plugins/formal-doc-studio/qoder/` (plus `formal-doc-studio-0.3.0-qoder.zip`), MiniMax Code → `plugins/formal-doc-studio/minimax/` (plus `formal-doc-studio-0.3.0-minimax.zip`). Antigravity installs directly from `plugins/formal-doc-studio/antigravity/` (**do not pass the bare repo root URL**, or `agy` bulk-scans `plugins/`).
 
 > **Update mechanics differ per host**: Claude Code, ZCode, Codex, and DSH all track updates via SemVer (bumped together with `packages/formal-doc-studio/VERSION`); Qoder local ZIP installs must be re-imported after a new build, and MiniMax Code local copies must be re-copied the same way (the official marketplace updates by SemVer once listed); Antigravity GitHub URL installs are one-shot clones and do not auto-check upstream — re-run `agy plugin install` to update (your enabled/disabled toggle is preserved); until a DSH marketplace listing exists, pin a commit or branch when installing via git.
 
@@ -122,7 +122,7 @@ This plugin is distributed via the **TidaltoLabs/tidalto-plugins** marketplace r
 
 Qoder's public marketplace is review-based and does not read GitHub marketplace manifests, so skip "add marketplace" and use the built ZIP instead:
 
-1. **Get the ZIP**: run `./scripts/build.sh`; it emits `formal-doc-studio-0.2.0-qoder.zip` under `plugins/formal-doc-studio/` with `.qoder-plugin/plugin.json` plus `skills/`, `templates/`, and other component directories at the ZIP top level (requires the `zip` command locally; the build warns and skips packaging if it is missing)
+1. **Get the ZIP**: run `./scripts/build.sh`; it emits `formal-doc-studio-0.3.0-qoder.zip` under `plugins/formal-doc-studio/` with `.qoder-plugin/plugin.json` plus `skills/`, `templates/`, and other component directories at the ZIP top level (deterministically packed via Python stdlib; no external `zip` binary needed)
 2. **Local install**: import the ZIP as a local plugin in Qoder; it lands in the user-scope plugin cache (default `~/.qoder/plugins/cache/local/formal-doc-studio/<version>/`; `~/.qoder-cn/plugins/cache/local/...` for Qoder CN)
 3. **Verify it loaded**: restart Qoder (or check the version in the plugin list), then start a new session and try a trigger phrase — e.g. "check my local Python runtime and PDF engine with formal-doc-studio" or "draft a navy-gold formal technical proposal and export Markdown and PDF"
 4. **Upgrade**: rebuild and re-import the same-named ZIP; versions coexist per directory and the new one is enabled
@@ -150,7 +150,7 @@ The MiniMax Code client has three ways in, and **each one reads a different file
 
 > `qoder/`, `zcode/`, `antigravity/` and `dsh/` use other hosts' private package formats; MiniMax Code cannot read them — do not try to import their addresses.
 
-1. **Build artifacts**: `./scripts/build.sh` produces `plugins/formal-doc-studio/minimax/` (the official package, with `.minimax-plugin/plugin.json` and `icon.png` at its root) and `plugins/formal-doc-studio/formal-doc-studio-0.2.0-minimax.zip` (for submission, with `.minimax-plugin/` directly at the ZIP top level)
+1. **Build artifacts**: `./scripts/build.sh` produces `plugins/formal-doc-studio/minimax/` (the official package, with `.minimax-plugin/plugin.json` and `icon.png` at its root) and `plugins/formal-doc-studio/formal-doc-studio-0.3.0-minimax.zip` (for submission, with `.minimax-plugin/` directly at the ZIP top level)
 2. **Verify it loaded**: start a new session and try a trigger phrase — e.g. "check my local Python runtime, PDF rendering engine, and optional dependencies with formal-doc-studio" or "generate a mono-print hardware resource specification report"; runtime skill name looks like `formal-doc-studio:formal-doc-studio`
 3. **Upgrade**: the official marketplace updates by SemVer; a Git import is a snapshot of the commit it resolved, so it must be re-imported to upgrade; a local copy must be overwritten after each new build
 4. **Publish**: submit the same ZIP (or the `plugins/formal-doc-studio/minimax/` subdirectory of the public repository) through the official submission form, pick region CN / US and the Desktop target, and fill in display name `Formal Doc Studio`, category `Productivity`, and up to 3 example queries
@@ -198,7 +198,7 @@ tidalto-plugins/
 ├── packages/formal-doc-studio/       # single hand-written content source
 │   ├── README.md / README_EN.md
 │   ├── CHANGELOG.md
-│   ├── VERSION                       # single source of the version number (v0.2.0)
+│   ├── VERSION                       # single source of the version number (v0.3.0)
 │   ├── skills/formal-doc-studio/
 │   │   ├── SKILL.md                  # workflow, criteria, anti-patterns & checklist
 │   │   ├── references/style-and-gates.md  # dual-media tokens, block contract & QA SOP
@@ -215,8 +215,8 @@ tidalto-plugins/
 │   └── adapters/                     # 7 host manifests & thin adaptation shells
 ├── plugins/formal-doc-studio/        # build artifacts (generated by scripts/build.sh)
 │   ├── {agent-plugins,antigravity,claude,dsh,minimax,qoder,zcode}/
-│   ├── formal-doc-studio-0.2.0-minimax.zip
-│   └── formal-doc-studio-0.2.0-qoder.zip
+│   ├── formal-doc-studio-0.3.0-minimax.zip
+│   └── formal-doc-studio-0.3.0-qoder.zip
 └── scripts/build.sh                  # whole-repo self-check + multi-plugin builder
 ```
 
@@ -237,4 +237,4 @@ tidalto-plugins/
 
 ---
 
-Current version **v0.2.0** (single source: [VERSION](VERSION)) · Chinese readme: [README.md](README.md) · License: MIT © TidaltoLabs
+Current version **v0.3.0** (single source: [VERSION](VERSION)) · Chinese readme: [README.md](README.md) · License: MIT © TidaltoLabs

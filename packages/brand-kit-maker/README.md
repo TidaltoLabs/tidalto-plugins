@@ -6,8 +6,8 @@
 
 **从品牌需求与设计讨论出发，定稿 Logo、配色、文案与字体，并导出完整站点品牌套件**
 
-[![Version](https://img.shields.io/badge/version-v0.1.2-D94E3B)](https://github.com/TidaltoLabs/tidalto-plugins/blob/main/packages/brand-kit-maker/VERSION)
-[![Hosts](https://img.shields.io/badge/hosts-Claude_Code_%7C_Codex-23887C)](#典型用法)
+[![Version](https://img.shields.io/badge/version-v0.2.0-D94E3B)](https://github.com/TidaltoLabs/tidalto-plugins/blob/main/packages/brand-kit-maker/VERSION)
+[![Hosts](https://img.shields.io/badge/hosts-Claude_Code_%7C_Codex_%7C_Antigravity-23887C)](#典型用法)
 [![License: MIT](https://img.shields.io/badge/license-MIT-64748B)](LICENSE)
 
 简体中文 · [English](README_EN.md)
@@ -29,7 +29,12 @@
 
 ## 典型用法
 
-在启用本地插件的 Codex 会话中提出品牌需求，或提供已有 Logo 并说明需要讨论哪些部分。跟随设计样张确认 Logo、配色、文案、字体和最终组合。也可以直接使用 PowerShell 7 在 Windows 本地运行导出。
+在启用插件的 Claude Code、Codex 或 Antigravity 会话中提出品牌需求，或提供已有 Logo 并说明需要讨论哪些部分。跟随设计样张确认 Logo、配色、文案、字体和最终组合。导出推荐跨平台 Python（`>= 3.10` + `Pillow`），也保留 Windows PowerShell 7 脚本：
+
+```bash
+python3 ./scripts/export_brand_kit.py --config ./examples/ravn-kolchis/brand.json --output-dir ./rk-preview --preview-only
+python3 ./scripts/export_brand_kit.py --config ./examples/ravn-kolchis/brand.json --output-dir ./rk-delivery --discussion process/README.md
+```
 
 ```powershell
 pwsh -File ./scripts/export-brand-kit.ps1 -ConfigPath ./examples/ravn-kolchis/brand.json -OutputDir ./rk-preview -PreviewOnly

@@ -2,6 +2,16 @@
 
 本插件遵循语义化版本（SemVer）；版本真源为本目录 `VERSION`。
 
+## 0.3.0 (2026-12-30)
+
+### 新增
+- **前置数据真源 Schema 校验（`validate_data_schema`）**：`build_doc.py.tpl` 在渲染前一次性汇总校验 `theme`/`preset`/`lang` 枚举、必填字段、`tech-spec` `block.type` 白名单、表格 `col_widths` 长度/百分比之和（`<= 100.5%`）与每行列数，并对未知顶层/block 键输出拼写 `[WARN]` 提示。
+- **中英文界面文案开关（`--lang zh|en`）**：数据源顶层新增可选 `"lang": "zh" | "en"`，CLI `build_doc.py.tpl` 与 `scaffold_doc.py` 同步新增 `--lang zh|en`（默认 `zh`），覆盖 `<html lang>`、侧栏目录、打印按钮、`@page` 页码、移动端切片徽章、文末落款与关键元数据标签。
+- **跨插件协同说明**：在 `SKILL.md` 注明与 `eng-system` 定稿 `RFC-<NNNN>` / `A<N>` 的轻量协作路径（零代码耦合）。
+
+### 变更
+- 同步更新 7 个宿主适配清单、3 份根市场清单、文档与参考手册至 `0.3.0`。
+
 ## 0.2.0 (2026-12-30)
 
 ### 新增

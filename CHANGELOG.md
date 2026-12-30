@@ -15,6 +15,10 @@ updated: 2026-12-30
 
 ### 变更
 
+- **`brand-kit-maker` 升级至 v0.2.0**：新增跨平台 Python 导出脚本 `scripts/export_brand_kit.py`（macOS / Linux / Windows 通用，基于 Python `>= 3.10` + `Pillow`，与原 PowerShell 7 脚本 100% 等价）并新增 Antigravity 宿主适配（`adapters/antigravity/plugin.json`），支持 Claude Code / Codex / Antigravity
+- **`formal-doc-studio` 升级至 v0.3.0**：新增前置数据真源 Schema 校验（`validate_data_schema`：拼写告警 + 必填/枚举/列宽百分比之和硬错误汇总）、中英文界面文案开关（`--lang zh|en` / 数据源 `lang`）及与 `eng-system` 定稿 RFC/`A<N>` 的协同指引。详情见 [packages/formal-doc-studio/CHANGELOG.md](packages/formal-doc-studio/CHANGELOG.md)
+- **构建底座 `scripts/build.sh` 升级**：改用 Python `zipfile` 确定性 ZIP 打包（固定时间戳与权限，根治跨插件时间戳污染）、`stage_plugin()` 自动清理 `__pycache__`/`*.pyc`，并新增构建期 Python 3.10 AST 静态检查
+- **`eng-system` 升级至 v1.1.0**：在保持 8 技能精简拓扑下，为 `tier: full` 大型/模糊跨模块需求新增可选 `RFC-<NNNN>` 增量提案模式（模板 14 → 16：`rfc.md.tpl` / `rfcs-index.md.tpl`），明确需求歧义收敛、继承与新增硬约束、存量衔接/迁移/回滚方案及 6 条定稿门禁；`mechanical-check.sh` 新增 `accepted` RFC 静态硬门禁（禁残留模糊占位词与未关闭 `阻断` 开放问题）；`eval-gate.sh` 新增 `--check-tamper <base_commit>` 脚本化步骤 0 防篡改审计；`keyword-residue.sh` 补齐终结态 RFC 留痕豁免词；同步 7 个宿主清单与 3 份市场清单。详情见 [packages/eng-system/CHANGELOG.md](packages/eng-system/CHANGELOG.md)
 - **`formal-doc-studio` 升级至 v0.2.0**：支持单一 JSON/YAML 数据真源按需组合输出 **Markdown / 分页双轨或无分页流式离线 HTML / A4 竖横版 PDF / 移动端窄屏长图 PNG（`390px@2x`）**；扩充至 **5 套严肃出版主题**（`navy-gold`、`mono-print`、`warm-editorial`、`gov-slate`、`crimson-official`）× **3 种原型**（`plan`、`spec`、`tech-spec`）；升级桌面 `820px` + 移动 `360px` 双套 SVG；修复跨页表头重复与双行架构图连线；新增自适应门禁 4A/4B 与 6 项 DOM/SVG 门禁脚本 `verify_layout.py`（含 SVG 文本碰撞检测与 `--mode mobile`）；同步全部 7 个宿主清单与 3 份市场清单。详情见 [packages/formal-doc-studio/CHANGELOG.md](packages/formal-doc-studio/CHANGELOG.md)
 
 ### 新增

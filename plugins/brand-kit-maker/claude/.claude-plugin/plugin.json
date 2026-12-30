@@ -1,7 +1,7 @@
 {
   "name": "brand-kit-maker",
-  "version": "0.1.2",
-  "description": "从品牌需求和设计讨论出发，定稿 Logo、配色、文案与字体，并导出站点品牌套件（需宿主具备生图能力）。",
+  "version": "0.2.0",
+  "description": "从品牌需求和设计讨论出发，定稿 Logo、配色、文案与字体，并跨平台导出完整站点品牌套件（需宿主具备生图能力，支持 Python Pillow / PowerShell 7）。",
   "icon": "./logos/logo.png",
   "author": {
     "name": "TidaltoLabs"

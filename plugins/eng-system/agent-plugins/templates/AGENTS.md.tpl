@@ -92,6 +92,7 @@ z — 同阶段内增量迭代
 ├── evals/               # 可选：跨里程碑持续复用 Eval 套件（E<N>-slug）
 ├── docs/
 │   ├── architecture/    # 架构规格与约束 C<N>（A<N>-slug）
+│   ├── rfcs/            # 可选（full 档大型/模糊跨模块需求）：RFC-<NNNN>-slug
 │   ├── research/        # 四档调研报告（NN-slug）
 │   ├── milestones/      # 里程碑设定点与 eval-manifest（M<NN>-slug）
 │   ├── decisions/       # 高代价 ADR 与止损条件（D<N>-slug）
@@ -100,7 +101,7 @@ z — 同阶段内增量迭代
 └── _refs/               # 外部参考源码快照（gitignore）
 ```
 
-- `frontmatter` 必填 `title` / `type` / `updated`；`type` 枚举：`research-report | design-spec | milestone | decision | eval-spec | review-record | index | roadmap | changelog | agents-guide | project-readme`；`status` 枚举：`draft | draft-vN | active | accepted | verifying | blocked | completed | superseded`（其中 `verifying` 对应 ROADMAP `🧪`，`blocked` 对应 `⛔`）。
+- `frontmatter` 必填 `title` / `type` / `updated`；`type` 枚举：`research-report | design-spec | rfc | milestone | decision | eval-spec | review-record | index | roadmap | changelog | agents-guide | project-readme`；`status` 枚举：`draft | draft-vN | in-review | active | accepted | verifying | blocked | completed | implemented | rejected | withdrawn | superseded`（其中 `verifying` 对应 ROADMAP `🧪`，`blocked` 对应 `⛔`）。
 - 文档内互引优先用双链 `[[文件名不含扩展名]]`；调研四档标注与完整协议以 `eng-research` 为准。
 - **冷热治理**：历史 `ROADMAP` 摘要与早期 `CHANGELOG` 定期沉入 `docs/archive/`；已完成 `M<NN>`/`D<N>`/`A<N>`/`NN` 优先原位保留，若物理迁入 `docs/archive/` 必须保留原编号前缀。
 

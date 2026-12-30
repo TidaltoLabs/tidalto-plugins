@@ -25,10 +25,10 @@ description: 对工程文档库做静态一致性与热文档体积审计：机�
 ## 二、机械六项（含热文档体积体检）
 
 1. **双链完整性与同名歧义**：提取 `[[...]]`（剔除围栏与行内码，保留 `文件:行号`），核对目标存在；同名命中 >1 处（如多个 `README`）报歧义并改带路径写法。
-2. **编号唯一性与连续性（联合 `docs/archive/`）**：合并活跃目录与 `docs/archive/` 核查 `A<N>`/`D<N>`/`R<N>`/`M<NN>`/`NN`/`E<N>` 及引用号 `D-<N>`、`C<N>`（约束表首列抽取，排除 `C99`/`C11` 等语言标准误报），既防撞号也不因归档旧件误报断号或未定义。
+2. **编号唯一性与连续性（联合 `docs/archive/`）**：合并活跃目录与 `docs/archive/` 核查 `A<N>`/`RFC-<NNNN>`（可选，`docs/rfcs/` 不存在时零报错）/`D<N>`/`R<N>`/`M<NN>`/`NN`/`E<N>` 及引用号 `D-<N>`、`C<N>`（约束表首列抽取，排除 `C99`/`C11` 等语言标准误报；不对正文裸词 `RFC-[0-9]+` 报错以避免误伤 IETF 标准号），既防撞号也不因归档旧件误报断号或未定义。
 3. **版本号映射**：兼容 `0.x` 与 `1.x+`，核对 `AGENTS.md`、`ROADMAP.md` 与各活跃 `M<NN>` 的 `version_range` 一致。
 4. **文件路径引用**：剔除行内码后提取 `docs/...` 与 `evals/...`（支持带点文件名如 `changelog-v0.x.md`）核对存在。
-5. **`frontmatter` 必填与枚举**：检查 `docs/**/*.md`（排除 `docs/archive/`）与顶层 `evals/E<N>-*.md`（排除 `evals/fixtures/`）的闭合 `frontmatter`、`title`/`type`/`updated` 必填，以及 `type`/`status` 落在 `AGENTS.md` 声明枚举内。
+5. **`frontmatter` 必填与枚举**：检查 `docs/**/*.md`（排除 `docs/archive/`）与顶层 `evals/E<N>-*.md`（排除 `evals/fixtures/`）的闭合 `frontmatter`、`title`/`type`/`updated` 必填，以及 `type`/`status` 落在 `AGENTS.md` 声明枚举内（含可选 `type: rfc` 及 `in-review` / `implemented` / `rejected` / `withdrawn`）。对 `type: rfc` 且 `status: accepted` 的定稿提案额外执行静态硬门禁：正文（剔除围栏与引用行/行内码）不得残留 `TBD`/`待定`/`待补充`/`待讨论`/`视情况`，§七 开放问题表不得有未关闭的 `阻断` 项。
 6. **热文档体积体检**：核查 `AGENTS.md`（≤200 行）、`ROADMAP.md`（≤250 行）、`CHANGELOG.md`（≤400 行），超限发出冷归档建议（支持环境变量 `MAX_AGENTS_LINES` / `MAX_ROADMAP_LINES` / `MAX_CHANGELOG_LINES` 覆盖）。
 
 **可选机械脚本**：`bash <技能目录>/scripts/mechanical-check.sh [扫描根目录]`（自动排除 `_refs/`、`docs/archive/`、`.eng-pending/`、`evals/fixtures/`、`node_modules/`、`.venv/`、`dist/`、`build/` 等目录，每条报错带 `文件:行号`）。无脚本环境按上述 6 项手工核对。
@@ -63,6 +63,7 @@ description: 对工程文档库做静态一致性与热文档体积审计：机�
 **同层级内矛盾才算问题，严禁误改合法历史留痕**：
 - 历史调研正文保留旧结论（末尾或新调研有修订表）→ 合法，勿改正文；
 - 决策记录里写明被否方案或 `superseded` 旧文件 → 合法，勿删；
+- 终结态变更提案 `RFC-<NNNN>`（`implemented` / `rejected` / `withdrawn` / `superseded`）→ 合法历史档案，勿删改；
 - 架构校准表里记载「原假设」→ 合法留痕，勿删；
 - 索引一句话摘要与正文详述措辞不同 → 合法压缩，不是矛盾。
 

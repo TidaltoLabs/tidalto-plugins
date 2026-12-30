@@ -2,7 +2,7 @@
 title: 变更记录
 type: changelog
 status: active
-updated: 2026-12-23
+updated: 2026-12-30
 ---
 
 # CHANGELOG
@@ -12,6 +12,22 @@ updated: 2026-12-23
 ---
 
 ## [Unreleased]
+
+## [1.1.0] - 2026-12-30
+
+### 新增
+
+- **可选大型变更提案模式 `RFC-<NNNN>`（模板总数 14 → 16，保持 8 技能架构不膨胀）**：
+  - 新增 `templates/rfc.md.tpl`（八段确定性契约结构：背景与需求歧义收敛表 / 继承与新增规则硬约束 / 与存量系统的完整衔接·兼容·迁移·回滚方案 / 仅写 Delta 的 DDL 与接口契约 / 备选方案·放弃代价与 Kill Criteria / 下游 `A<N>` 回写与 `M<NN>` 拆解映射 / 阻断开放问题归零 / 评审与定稿决议）与 `templates/rfcs-index.md.tpl`（状态流转与清单索引）
+  - `eng-architecture` 新增 §六「可选：大型需求 RFC 增量提案模式」，明确 `tier: full` 量级触发判据（`exploration`/`tool` 档与 0→1 首次立基线禁用 RFC）、6 条定稿硬门禁（`draft`/`in-review` → `accepted`）、状态机闭环（落地后回写 `A<N>` 校准节并标 `implemented` 封存）及与 `D<N>` 的防双写界限
+  - `eng-system`、`.eng-pending/` 暂存协议（新增 `M<NN>-rfc-<slug>.md` / `RFC-PENDING-M<NN>-<slug>`）、`eng-decision`、`eng-milestone`、`eng-research` §五 fan-out 回写、`eng-audit` 与 `eng-bootstrap` 全链路对齐
+- **模板与枚举扩展**：`AGENTS.md.tpl` 目录树补可选 `rfcs/` 并扩展 `type: rfc` 及 `status` 枚举（`in-review | implemented | rejected | withdrawn`）；`ROADMAP.md.tpl` 与 `architecture-index.md.tpl` 补防双写索引与回写说明
+
+### 变更
+
+- **机械脚本兼容可选 `docs/rfcs/` 与定稿硬门禁**：`number-inventory.sh` 与 `mechanical-check.sh` 支持联合 `docs/archive/` 校验 4 位补零 `RFC-<NNNN>` 重号/断号与扩展 `frontmatter` 枚举；无 `docs/rfcs/` 时零报错；不对正文裸词 `RFC-[0-9]+` 报错以避免误伤 IETF 标准号；对 `type: rfc` 且 `status: accepted` 的文件自动阻断未关闭 `阻断` 开放问题与模糊占位词（`TBD`/`待定`/`待补充`/`待讨论`/`视情况`）
+- **独立 Verifier 步骤 0 防篡改审计脚本化**：`eval-gate.sh` 新增 `--check-tamper <base_commit>`（可单独执行或与清单联合执行），自动拦截契约/Eval 修改与新增 Mock/`SKIP:` 嫌疑（一票否决，退出码 `1`）；`keyword-residue.sh` 留痕词表补齐 `rejected`/`withdrawn`/`implemented`/`否决`/`撤回`
+- 全量同步 `scripts/build.sh` 模板白名单、7 个宿主清单、3 份市场清单与中英文 README 至 **v1.1.0**（8 技能 / 16 模板）
 
 ## [1.0.0] - 2026-12-23
 

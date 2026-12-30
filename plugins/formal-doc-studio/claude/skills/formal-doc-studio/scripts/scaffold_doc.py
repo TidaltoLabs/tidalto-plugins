@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""formal-doc-studio 一键脚手架生成器（v0.2.0）。
+"""formal-doc-studio 一键脚手架生成器（v0.3.0）。
 
 支持 5 套严肃视觉主题 × 3 种文档原型自由搭配，以及 md / html / pdf / mobile-png 按需组合输出。
 
@@ -56,6 +56,7 @@ def main() -> int:
     parser.add_argument("--html-layout", choices=("paginated", "web"), default="paginated", help="HTML 屏显形态（paginated 分页白卡 / web 无分页流式）")
     parser.add_argument("--orientation", choices=("portrait", "landscape"), default="portrait", help="PDF 页面方向（portrait 竖版 / landscape 横版）")
     parser.add_argument("--formats", default="md,html,pdf", help="计划输出格式组合（逗号分隔：md,html,pdf,mobile-png）")
+    parser.add_argument("--lang", choices=("zh", "en"), default="zh", help="界面文案语言（zh 简体中文 / en 英文）")
     parser.add_argument("--title", default="", help="文档主标题（可选覆盖样板默认标题）")
     parser.add_argument("--doc-code", default="", help="文件编号（可选覆盖样板默认编号）")
     parser.add_argument("--force", action="store_true", help="允许覆盖目标目录中已存在的文件")
@@ -88,6 +89,7 @@ def main() -> int:
     data = json.loads(data_src.read_text(encoding="utf-8"))
     data["preset"] = preset
     data["theme"] = args.theme
+    data["lang"] = args.lang
 
     old_code = data.get("meta", {}).get("doc_code", "")
     if args.title:
@@ -113,10 +115,12 @@ def main() -> int:
     if "mobile-png" in formats:
         cmd_parts.append(f"--out-mobile-png {shlex.quote(str(out_dir / 'report_mobile.png'))}")
     cmd_parts.append(f"--formats {','.join(formats)}")
+    if args.lang != "zh":
+        cmd_parts.append(f"--lang {args.lang}")
 
     print(f"[OK] 已生成脚手架目录：{out_dir}")
     print(f"  - 构建脚本：{compiler_dst}")
-    print(f"  - 数据真源：{data_dst}（原型：{preset}，主题：{args.theme}，HTML形态：{args.html_layout}，PDF方向：{args.orientation}，格式：{','.join(formats)}）")
+    print(f"  - 数据真源：{data_dst}（原型：{preset}，主题：{args.theme}，语言：{args.lang}，HTML形态：{args.html_layout}，PDF方向：{args.orientation}，格式：{','.join(formats)}）")
     print("\n下一步构建命令：")
     print("  " + " ".join(cmd_parts))
     if "html" in formats:
